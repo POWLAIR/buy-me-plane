@@ -16,7 +16,7 @@ Tout le contenu variable est dans [`products.json`](products.json). Chaque commi
 4. Valider avec « Commit changes », directement sur `main`.
 5. Recharger le site une à deux minutes plus tard pour vérifier.
 
-L'éditeur de GitHub ne vérifie pas le fichier. Si un produit est mal écrit, il disparaît du site (un avertissement s'affiche dans la console du navigateur) ; si tout le fichier est cassé, le site affiche « Catalogue momentanément indisponible » et le contact reste visible.
+L'éditeur de GitHub ne vérifie pas le fichier. Si un produit est mal écrit, il disparaît du site (un avertissement s'affiche dans la console du navigateur) ; si tout le fichier est cassé, le site affiche « Catalogue momentanément indisponible ».
 
 ### Statuts
 
@@ -54,10 +54,6 @@ L'aperçu Slack ne lit pas le JSON : pour annoncer une saison dans l'aperçu, mo
 - Deux fichiers par photo, nommés d'après l'`id` du produit : `img/miel-acacia.webp` (1200 px de côté, moins de 150 Ko) et `img/miel-acacia-600.webp` (600 px).
 - Dans le JSON : `"photos": ["img/miel-acacia.webp"]`. Sans photo, la carte affiche un visuel de remplacement.
 - Image d'aperçu Slack : `img/og-cover.jpg`, 1200 × 630 px, en JPEG.
-
-### Numéro de contact
-
-Il est à deux endroits, qui doivent rester identiques : `contact` dans `products.json`, et les liens `tel:` / `sms:` d'`index.html` (affichés même si le JSON est cassé).
 
 ## Voir le site en local
 

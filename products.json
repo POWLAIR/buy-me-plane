@@ -1,6 +1,5 @@
 {
   "$schema": "./products.schema.json",
-  "contact": { "phone": "+33XXXXXXXXX", "display": "06 XX XX XX XX" },
   "categories": [
     {
       "id": "chocolats-noel",

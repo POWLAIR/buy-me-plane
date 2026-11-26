@@ -12,7 +12,6 @@ const STATUS_LABELS = {
 };
 const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-const PHONE_PATTERN = /^\+\d{6,15}$/;
 const EAGER_IMAGES = 2;
 
 const money = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
@@ -307,16 +306,6 @@ function prepareCategories(data, today) {
   return prepared;
 }
 
-function applyContact(contact) {
-  if (!isObject(contact) || !PHONE_PATTERN.test(contact.phone ?? '') || !isText(contact.display)) {
-    console.warn('[buy-me-plane] contact invalide dans products.json : le numéro de index.html est conservé.');
-    return;
-  }
-  document.querySelectorAll('.js-call').forEach((link) => (link.href = `tel:${contact.phone}`));
-  document.querySelectorAll('.js-sms').forEach((link) => (link.href = `sms:${contact.phone}`));
-  document.querySelectorAll('.js-phone-display').forEach((span) => (span.textContent = contact.display));
-}
-
 function openFromHash() {
   const id = decodeURIComponent(location.hash.slice(1));
   if (!id) return;
@@ -342,7 +331,7 @@ async function main() {
     if (!isObject(data) || !Array.isArray(data.categories)) throw new Error('categories manquant');
   } catch (error) {
     console.error('[buy-me-plane] catalogue illisible :', error);
-    showStatus('Catalogue momentanément indisponible. Pour commander, appelez ou envoyez un SMS.');
+    showStatus('Catalogue momentanément indisponible. Réessayez dans quelques minutes.');
     return;
   }
 
@@ -358,9 +347,8 @@ async function main() {
       (isSeasonal ? seasonal : permanent).append(renderCategory(category, products, imageBudget));
     }
   }
-  if (!prepared.length) showStatus('Aucun produit pour le moment. Pour toute question, appelez ou envoyez un SMS.');
+  if (!prepared.length) showStatus('Aucun produit pour le moment.');
 
-  applyContact(data.contact);
   openFromHash();
   window.addEventListener('hashchange', openFromHash);
 }

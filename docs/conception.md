@@ -385,7 +385,7 @@ Ces points bloquent le contenu ou la mise en ligne. Les deux premiers sont à r�
 - [ ] Liste des confitures : parfums, poids, prix
 - [ ] Photos du miel et des confitures
 - [ ] Origine et producteur de chaque produit (lieu du rucher, chocolatier), et leur accord pour être cités
-- [ ] Numéro de contact à afficher. Le XX XX XX XX XX du flyer n'est pas forcément celui à mettre sur le site.
+- [x] Contact : ni numéro ni système de contact sur le site (décision du 26/11/2026).
 - [ ] Repo public sur GitHub avec le numéro visible : accepter, ou publier depuis un repo privé sur Netlify ou Vercel
 - [ ] Statut « Sur demande » pour les bougies : à valider
 - [ ] Prix au kilo arrondi au centime, quitte à légèrement différer du flyer : à valider

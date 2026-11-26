@@ -3,23 +3,10 @@
   "title": "Catalogue buy-me-plane",
   "description": "Tout le contenu variable du site. Voir docs/conception.md, section Modèle de données.",
   "type": "object",
-  "required": ["contact", "categories"],
+  "required": ["categories"],
   "additionalProperties": false,
   "properties": {
     "$schema": { "type": "string" },
-    "contact": {
-      "type": "object",
-      "required": ["phone", "display"],
-      "additionalProperties": false,
-      "properties": {
-        "phone": {
-          "type": "string",
-          "description": "Numéro au format international, pour les liens tel: et sms: (ex. +33612345678)",
-          "pattern": "^\\+[0-9]{6,15}$"
-        },
-        "display": { "type": "string", "description": "Numéro tel qu'il s'affiche (ex. 06 12 34 56 78)", "minLength": 1 }
-      }
-    },
     "categories": {
       "type": "array",
       "description": "Les catégories saisonnières s'affichent en tête de page, dans l'ordre du fichier.",
