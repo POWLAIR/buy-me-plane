@@ -7,18 +7,39 @@ Site vitrine statique, sans back-office, qui présente le miel, les confitures e
 ## Structure
 
 ```
-<dossier>/   <rôle>
+index.html            structure fixe, en-tête, contact, balises Open Graph, noindex
+styles.css            tokens CSS (couleurs, typo, espacements) puis composants
+app.js                lecture du JSON, rendu via <template>, ancres, dates de saison
+products.json         tout le contenu variable (catégories, produits, formats, contact)
+products.schema.json  JSON Schema de products.json, pour l'éditeur
+img/                  photos WebP (600 et 1200 px) + og-cover.jpg (1200 × 630)
+docs/conception.md    conception (export du doc Claude Docs)
+README.md             mettre à jour le catalogue, y compris depuis le téléphone
 ```
 
 ## Commandes
 
 ```bash
-<commande>   # <ce qu'elle fait> ; la vérification complète doit passer avant tout commit
+python3 -m http.server 8000             # sert le site sur http://localhost:8000 (fetch ne marche pas en file://)
+python3 -m json.tool products.json >/dev/null && echo OK   # products.json lisible ; à passer avant tout commit
 ```
+
+Pas de build ni de tests automatisés : la vérification, c'est le JSON valide puis le contrôle dans le navigateur à 360 px de large (console sans erreur, fiches, ancres, section de saison).
 
 ## Règles non négociables
 
-- <règle métier ou technique qui ne se discute pas>
+- Aucun framework, aucune dépendance, aucune étape de build, aucune bibliothèque externe ni CDN.
+- Tout le contenu variable vit dans `products.json` : jamais de produit, de prix ou de numéro en dur dans le HTML ou le JS.
+- La page tolère les erreurs du JSON (édité sur github.com, sans validation) : un produit invalide est ignoré avec un `console.warn` ; un JSON illisible affiche « Catalogue momentanément indisponible » et le contact reste visible.
+- Le stock s'affiche en statuts (`dispo`, `bientot-epuise`, `epuise`, `sur-demande`), jamais en quantités ; chaque badge porte un mot, pas seulement une couleur.
+- Le prix au kilo est calculé, jamais saisi ; les montants passent par `Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })`.
+- Les dates de saison se comparent en heure de Paris : `new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' })` contre `seasonal.until` (inclus).
+- Fiches en `<details>` / `<summary>` natifs ; l'`id` du produit sert d'ancre (`#miel-acacia`).
+- Mobile first : conçu à 360 px, zones tactiles ≥ 44 × 44 px, texte ≥ 16 px, contraste WCAG AA, focus visible, `prefers-reduced-motion` respecté.
+- `<meta name="robots" content="noindex">` et pas de `robots.txt` ; l'aperçu Slack ne vient que des balises Open Graph statiques d'`index.html`.
+- Le site affiche, il ne vend pas : ni panier, ni paiement, ni formulaire, ni infos de remise.
+- Les choix marqués « proposé » dans la conception ne sont pas acquis : les faire valider avant de les figer.
+- Git : commits directs sur `main`, sans branche ni PR ; chaque commit sur `main` publie le site. Cette règle prime sur la convention branches/PR du bloc dogu ci-dessous et de `.claude/rules/git-commits.md`.
 
 <!-- dogu:claude-md -->
 ## Conventions
