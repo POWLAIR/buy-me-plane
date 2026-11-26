@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "buy-me-plane-dev",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-mhttp.server"],
+      "port": 8000
+    }
+  ]
+}

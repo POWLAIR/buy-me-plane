@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "ironbee-dt-browser": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@ironbee-ai/devtools"
+      ]
+    }
+  }
+}
