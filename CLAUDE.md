@@ -29,7 +29,7 @@ Pas de build ni de tests automatisés : la vérification, c'est le JSON valide p
 ## Règles non négociables
 
 - Aucun framework, aucune dépendance, aucune étape de build, aucune bibliothèque externe ni CDN.
-- Tout le contenu variable vit dans `products.json` : jamais de produit, de prix ou de numéro en dur dans le HTML ou le JS.
+- Tout le contenu variable vit dans `products.json` : jamais de produit ni de prix en dur dans le HTML ou le JS. Seule exception : le numéro de contact est aussi dans `index.html`, pour rester visible si le JSON est illisible ; les deux doivent rester identiques.
 - La page tolère les erreurs du JSON (édité sur github.com, sans validation) : un produit invalide est ignoré avec un `console.warn` ; un JSON illisible affiche « Catalogue momentanément indisponible » et le contact reste visible.
 - Le stock s'affiche en statuts (`dispo`, `bientot-epuise`, `epuise`, `sur-demande`), jamais en quantités ; chaque badge porte un mot, pas seulement une couleur.
 - Le prix au kilo est calculé, jamais saisi ; les montants passent par `Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })`.

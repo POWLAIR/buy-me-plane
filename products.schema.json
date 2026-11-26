@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Catalogue buy-me-plane",
+  "description": "Tout le contenu variable du site. Voir docs/conception.md, section Modèle de données.",
+  "type": "object",
+  "required": ["contact", "categories"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "contact": {
+      "type": "object",
+      "required": ["phone", "display"],
+      "additionalProperties": false,
+      "properties": {
+        "phone": {
+          "type": "string",
+          "description": "Numéro au format international, pour les liens tel: et sms: (ex. +33612345678)",
+          "pattern": "^\\+[0-9X]{6,15}$"
+        },
+        "display": { "type": "string", "description": "Numéro tel qu'il s'affiche (ex. 06 12 34 56 78)", "minLength": 1 }
+      }
+    },
+    "categories": {
+      "type": "array",
+      "description": "Les catégories saisonnières s'affichent en tête de page, dans l'ordre du fichier.",
+      "items": { "$ref": "#/$defs/category" }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "description": "Minuscules, chiffres et tirets, sans accents ni espaces ; unique sur tout le fichier. Sert d'ancre (#miel-acacia).",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "date": {
+      "type": "string",
+      "description": "Date au format AAAA-MM-JJ, en heure de Paris",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "category": {
+      "type": "object",
+      "required": ["id", "name", "products"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "description": "Titre de la section", "minLength": 1 },
+        "intro": { "type": "string", "description": "Une phrase sous le titre" },
+        "seasonal": {
+          "type": "object",
+          "description": "Rend la catégorie saisonnière : affichée en tête de page de from à until inclus, masquée ensuite.",
+          "required": ["until", "label"],
+          "additionalProperties": false,
+          "properties": {
+            "until": { "$ref": "#/$defs/date", "description": "Dernier jour d'affichage, inclus" },
+            "from": { "$ref": "#/$defs/date", "description": "Premier jour d'affichage (optionnel)" },
+            "title": { "type": "string", "description": "Titre de l'offre (ex. « Édition Noël ») ; « Offre de saison » par défaut" },
+            "label": { "type": "string", "description": "Ex. « Commandes jusqu'au 11 décembre »", "minLength": 1 }
+          }
+        },
+        "unit": {
+          "type": "string",
+          "description": "Unité de la grille de prix, au singulier (ex. pot) ; « unité » par défaut"
+        },
+        "priceTiers": {
+          "type": "array",
+          "description": "Grille dégressive commune à la catégorie ; le prix d'une unité vient de la plus petite quantité.",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["qty", "price"],
+            "additionalProperties": false,
+            "properties": {
+              "qty": { "type": "integer", "minimum": 1, "description": "Nombre d'unités payées" },
+              "price": { "type": "number", "minimum": 0, "description": "Prix total en euros" },
+              "bonusQty": { "type": "integer", "minimum": 0, "description": "Unités offertes en plus (ex. 1 pour « le 7e offert »)" },
+              "note": { "type": "string", "description": "Précision affichée (ex. « + le 7e offert »)" }
+            }
+          }
+        },
+        "products": { "type": "array", "items": { "$ref": "#/$defs/product" } }
+      }
+    },
+    "product": {
+      "type": "object",
+      "required": ["id", "name", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "description": "Nom affiché", "minLength": 1 },
+        "status": {
+          "enum": ["dispo", "bientot-epuise", "epuise", "sur-demande"],
+          "description": "dispo, bientot-epuise (les derniers), epuise (reste visible, en fin de catégorie) ou sur-demande (pas de prix)"
+        },
+        "tagline": { "type": "string", "description": "Ligne courte de la carte fermée" },
+        "description": { "type": "string", "description": "Goût, texture, usages" },
+        "origin": { "type": "string", "description": "Origine et producteur" },
+        "formats": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["weightG"],
+            "additionalProperties": false,
+            "properties": {
+              "weightG": { "type": "number", "exclusiveMinimum": 0, "description": "Poids en grammes" },
+              "price": { "type": "number", "minimum": 0, "description": "Prix en euros ; peut être omis si la catégorie a une grille" },
+              "label": { "type": "string", "description": "Précision libre (ex. « 12-14 guinettes »)" }
+            }
+          }
+        },
+        "photos": {
+          "type": "array",
+          "description": "Chemins dans img/ ; la première sert de vignette. img/x.webp (1200 px) doit avoir son img/x-600.webp.",
+          "items": { "type": "string", "pattern": "^img/[a-z0-9-]+\\.webp$" }
+        }
+      },
+      "if": { "properties": { "status": { "not": { "const": "sur-demande" } } } },
+      "then": { "required": ["formats"] }
+    }
+  }
+}
