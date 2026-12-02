@@ -3,14 +3,20 @@
   "title": "Catalogue buy-me-plane",
   "description": "Tout le contenu variable du site. Voir docs/conception.md, section Modèle de données.",
   "type": "object",
-  "required": ["categories"],
+  "required": [
+    "categories"
+  ],
   "additionalProperties": false,
   "properties": {
-    "$schema": { "type": "string" },
+    "$schema": {
+      "type": "string"
+    },
     "categories": {
       "type": "array",
       "description": "Les catégories saisonnières s'affichent en tête de page, dans l'ordre du fichier.",
-      "items": { "$ref": "#/$defs/category" }
+      "items": {
+        "$ref": "#/$defs/category"
+      }
     }
   },
   "$defs": {
@@ -26,22 +32,51 @@
     },
     "category": {
       "type": "object",
-      "required": ["id", "name", "products"],
+      "required": [
+        "id",
+        "name",
+        "products"
+      ],
       "additionalProperties": false,
       "properties": {
-        "id": { "$ref": "#/$defs/id" },
-        "name": { "type": "string", "description": "Titre de la section", "minLength": 1 },
-        "intro": { "type": "string", "description": "Une phrase sous le titre" },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "description": "Titre de la section",
+          "minLength": 1
+        },
+        "intro": {
+          "type": "string",
+          "description": "Une phrase sous le titre"
+        },
         "seasonal": {
           "type": "object",
           "description": "Rend la catégorie saisonnière : affichée en tête de page de from à until inclus, masquée ensuite.",
-          "required": ["until", "label"],
+          "required": [
+            "until",
+            "label"
+          ],
           "additionalProperties": false,
           "properties": {
-            "until": { "$ref": "#/$defs/date", "description": "Dernier jour d'affichage, inclus" },
-            "from": { "$ref": "#/$defs/date", "description": "Premier jour d'affichage (optionnel)" },
-            "title": { "type": "string", "description": "Titre de l'offre (ex. « Édition Noël ») ; « Offre de saison » par défaut" },
-            "label": { "type": "string", "description": "Ex. « Commandes jusqu'au 11 décembre »", "minLength": 1 }
+            "until": {
+              "$ref": "#/$defs/date",
+              "description": "Dernier jour d'affichage, inclus"
+            },
+            "from": {
+              "$ref": "#/$defs/date",
+              "description": "Premier jour d'affichage (optionnel)"
+            },
+            "title": {
+              "type": "string",
+              "description": "Titre de l'offre (ex. « Édition Noël ») ; « Offre de saison » par défaut"
+            },
+            "label": {
+              "type": "string",
+              "description": "Ex. « Commandes jusqu'au 11 décembre »",
+              "minLength": 1
+            }
           }
         },
         "unit": {
@@ -54,55 +89,133 @@
           "minItems": 1,
           "items": {
             "type": "object",
-            "required": ["qty", "price"],
+            "required": [
+              "qty",
+              "price"
+            ],
             "additionalProperties": false,
             "properties": {
-              "qty": { "type": "integer", "minimum": 1, "description": "Nombre d'unités payées" },
-              "price": { "type": "number", "minimum": 0, "description": "Prix total en euros" },
-              "bonusQty": { "type": "integer", "minimum": 0, "description": "Unités offertes en plus (ex. 1 pour « le 7e offert »)" },
-              "note": { "type": "string", "description": "Précision affichée (ex. « + le 7e offert »)" }
+              "qty": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Nombre d'unités payées"
+              },
+              "price": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Prix total en euros"
+              },
+              "bonusQty": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Unités offertes en plus (ex. 1 pour « le 7e offert »)"
+              },
+              "note": {
+                "type": "string",
+                "description": "Précision affichée (ex. « + le 7e offert »)"
+              }
             }
           }
         },
-        "products": { "type": "array", "items": { "$ref": "#/$defs/product" } }
+        "products": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/product"
+          }
+        },
+        "short": {
+          "type": "string",
+          "description": "Nom court pour la barre de navigation (ex. Chocolats)"
+        }
       }
     },
     "product": {
       "type": "object",
-      "required": ["id", "name", "status"],
+      "required": [
+        "id",
+        "name",
+        "status"
+      ],
       "additionalProperties": false,
       "properties": {
-        "id": { "$ref": "#/$defs/id" },
-        "name": { "type": "string", "description": "Nom affiché", "minLength": 1 },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "description": "Nom affiché",
+          "minLength": 1
+        },
         "status": {
-          "enum": ["dispo", "bientot-epuise", "epuise", "sur-demande"],
+          "enum": [
+            "dispo",
+            "bientot-epuise",
+            "epuise",
+            "sur-demande"
+          ],
           "description": "dispo, bientot-epuise (les derniers), epuise (reste visible, en fin de catégorie) ou sur-demande (pas de prix)"
         },
-        "tagline": { "type": "string", "description": "Ligne courte de la carte fermée" },
-        "description": { "type": "string", "description": "Goût, texture, usages" },
-        "origin": { "type": "string", "description": "Origine et producteur" },
+        "tagline": {
+          "type": "string",
+          "description": "Ligne courte de la carte fermée"
+        },
+        "description": {
+          "type": "string",
+          "description": "Goût, texture, usages"
+        },
+        "origin": {
+          "type": "string",
+          "description": "Origine et producteur"
+        },
         "formats": {
           "type": "array",
           "minItems": 1,
           "items": {
             "type": "object",
-            "required": ["weightG"],
+            "required": [],
             "additionalProperties": false,
             "properties": {
-              "weightG": { "type": "number", "exclusiveMinimum": 0, "description": "Poids en grammes" },
-              "price": { "type": "number", "minimum": 0, "description": "Prix en euros ; peut être omis si la catégorie a une grille" },
-              "label": { "type": "string", "description": "Précision libre (ex. « 12-14 guinettes »)" }
-            }
+              "weightG": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "Poids en grammes ; facultatif (sans poids, pas de prix au kilo)"
+              },
+              "price": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Prix en euros ; peut être omis si la catégorie a une grille"
+              },
+              "label": {
+                "type": "string",
+                "description": "Précision libre (ex. « 12-14 guinettes »)"
+              }
+            },
+            "minProperties": 1
           }
         },
         "photos": {
           "type": "array",
           "description": "Chemins dans img/ ; la première sert de vignette. img/x.webp (1200 px) doit avoir son img/x-600.webp.",
-          "items": { "type": "string", "pattern": "^img/[a-z0-9-]+\\.webp$" }
+          "items": {
+            "type": "string",
+            "pattern": "^img/[a-z0-9-]+\\.webp$"
+          }
         }
       },
-      "if": { "properties": { "status": { "not": { "const": "sur-demande" } } } },
-      "then": { "required": ["formats"] }
+      "if": {
+        "properties": {
+          "status": {
+            "not": {
+              "const": "sur-demande"
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "formats"
+        ]
+      }
     }
   }
 }

@@ -3,38 +3,37 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>buy-me-plane · miel, confitures et douceurs de saison</title>
-    <meta name="description" content="Miel, confitures et offres de saison : ce qui est disponible, et à quel prix." />
+    <title>buy-me-plane · miel, chocolats de Noël et bougies</title>
+    <meta name="description" content="Miel, chocolats de Noël et bougies à la cire d'abeille : ce qui est disponible, et à quel prix." />
     <meta name="robots" content="noindex" />
-    <meta name="theme-color" content="#fffaf2" />
+    <meta name="theme-color" content="#f4a100" />
 
     <!-- Aperçu Slack : Slack lit ces balises sans exécuter le JS. Pour annoncer une saison dans l'aperçu, modifier ici. -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_FR" />
     <meta property="og:site_name" content="buy-me-plane" />
-    <meta property="og:title" content="buy-me-plane · miel, confitures et douceurs de saison" />
-    <meta property="og:description" content="Ce qui est disponible, et à quel prix. Chocolats de Noël : commandes jusqu'au 11 décembre." />
+    <meta property="og:title" content="buy-me-plane · Édition Noël" />
+    <meta property="og:description" content="Chocolats artisanaux jusqu'au 11 décembre, miel du Rucher de Rimons et bougies à la cire d'abeille : ce qui est disponible, et à quel prix." />
     <meta property="og:url" content="https://powlair.github.io/buy-me-plane/" />
     <meta property="og:image" content="https://powlair.github.io/buy-me-plane/img/og-cover.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Miel, confitures et chocolats de buy-me-plane" />
+    <meta property="og:image:alt" content="Chocolats de Noël et bougies de buy-me-plane" />
     <meta name="twitter:card" content="summary_large_image" />
 
+    <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="styles.css" />
     <script src="app.js" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#catalogue">Aller au catalogue</a>
 
-    <header class="site-header">
-      <div class="container">
-        <h1 class="site-header__title">buy-me-plane</h1>
-        <p class="site-header__lead">Miel, confitures et douceurs de saison : ce qui est disponible, et à quel prix.</p>
-      </div>
+    <header class="topbar">
+      <a class="topbar__logo" href="#top">buy-me-plane</a>
+      <nav class="topbar__nav" aria-label="Catégories" id="nav"></nav>
     </header>
 
-    <main id="catalogue" class="container" tabindex="-1">
+    <main id="catalogue" tabindex="-1">
       <noscript>
         <p class="notice">Le catalogue a besoin de JavaScript pour s'afficher.</p>
       </noscript>
@@ -43,22 +42,26 @@
       <div id="permanent"></div>
     </main>
 
-    <footer class="site-footer">
-      <div class="container">
-        <p>buy-me-plane · catalogue mis à jour selon le stock.</p>
-      </div>
+    <footer class="footer">
+      <p class="footer__logo">buy-me-plane</p>
+      <p>Catalogue mis à jour selon le stock.</p>
     </footer>
 
     <template id="tpl-category">
       <section class="category">
-        <header class="category__header">
-          <p class="category__kicker" hidden>Offre de saison</p>
-          <h2 class="category__title"></h2>
-          <p class="category__deadline" hidden></p>
-          <p class="category__intro" hidden></p>
-        </header>
-        <div class="category__tiers" hidden></div>
-        <div class="category__products"></div>
+        <div class="category__inner">
+          <header class="category__header">
+            <h2 class="category__title"></h2>
+            <p class="category__subtitle" hidden></p>
+            <p class="category__intro" hidden></p>
+          </header>
+          <div class="hero" hidden>
+            <figure class="hero__figure"></figure>
+            <a class="hero__cta" href="#">Voir les chocolats</a>
+          </div>
+          <div class="category__tiers" hidden></div>
+          <div class="category__products"></div>
+        </div>
       </section>
     </template>
 
@@ -68,20 +71,17 @@
           <span class="product__media"></span>
           <span class="product__head">
             <span class="product__name"></span>
-            <span class="product__meta">
-              <span class="badge"></span>
-              <span class="product__price"></span>
-            </span>
             <span class="product__tagline"></span>
+            <span class="badge"></span>
           </span>
         </summary>
         <div class="product__body">
           <p class="product__description" hidden></p>
           <p class="product__origin" hidden></p>
-          <table class="price-table product__formats" hidden>
+          <table class="formats product__formats" hidden>
             <caption class="visually-hidden">Formats et prix</caption>
             <thead>
-              <tr><th scope="col">Format</th><th scope="col">Prix</th><th scope="col">Prix au kilo</th></tr>
+              <tr><th scope="col">Format</th><th scope="col">Prix</th><th scope="col">Au kilo</th></tr>
             </thead>
             <tbody></tbody>
           </table>

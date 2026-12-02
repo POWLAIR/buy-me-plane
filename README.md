@@ -33,7 +33,7 @@ Plus confortable depuis l'ordinateur, avec VS Code ou Cursor : le schéma (`prod
 
 1. Copier un produit existant dans la bonne catégorie et l'adapter.
 2. Donner un `id` unique, en minuscules, sans accents ni espaces (`miel-lavande`). Il sert de lien direct : `…/buy-me-plane/#miel-lavande`.
-3. Saisir pour chaque format le poids en grammes (`weightG`) et le prix en euros (`price`). Le prix au kilo est calculé par le site. Dans une catégorie avec grille (le miel), le prix peut être omis.
+3. Saisir pour chaque format le prix en euros (`price`) et, si on le connaît, le poids en grammes (`weightG`) : le prix au kilo est alors calculé par le site. Sans poids (les bougies), la carte montre juste le prix. Dans une catégorie avec grille (le miel), le prix peut être omis.
 4. Commit et push sur `main`.
 
 ### Offre de saison

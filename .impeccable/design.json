@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-26T20:00:00+01:00",
+  "title": "Design System: buy-me-plane",
+  "extensions": {
+    "colorMeta": {
+      "honey": { "role": "primary", "displayName": "Miel" },
+      "chocolate": { "role": "primary", "displayName": "Chocolat" },
+      "fir": { "role": "secondary", "displayName": "Sapin" },
+      "berry": { "role": "tertiary", "displayName": "Groseille", "purpose": "Date de la saison uniquement" },
+      "white": { "role": "neutral", "displayName": "Blanc" },
+      "snow": { "role": "neutral", "displayName": "Neige" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Titre de saison", "purpose": "Une fois par page." },
+      "heading": { "displayName": "Titre de rayon" },
+      "title": { "displayName": "Nom de produit" }
+    },
+    "shadows": [
+      { "name": "card", "value": "0 1px 2px rgb(59 31 20 / 0.08), 0 12px 24px -16px rgb(59 31 20 / 0.45)", "purpose": "Carte posée." },
+      { "name": "sticker", "value": "0 2px 3px rgb(59 31 20 / 0.2), 0 8px 16px -6px rgb(59 31 20 / 0.45)", "purpose": "Pastille collée sur une photo." }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Toute la page." },
+      { "name": "slap", "value": "0.55s", "purpose": "Les pastilles du haut de page se collent à l'arrivée, une fois." }
+    ],
+    "breakpoints": [{ "name": "md", "value": "768px" }, { "name": "lg", "value": "1100px" }]
+  },
+  "components": [
+    {
+      "name": "Pastille de prix",
+      "kind": "chip",
+      "refersTo": "price-sticker",
+      "description": "Prix collé sur la photo, cercle blanc incliné.",
+      "html": "<span class=\"ds-sticker\"><small>dès</small><b>16,50 €</b></span>",
+      "css": ".ds-sticker{display:inline-grid;place-items:center;align-content:center;width:68px;height:68px;border-radius:50%;background:#fff;color:#3b1f14;font-family:'Bricolage Grotesque',sans-serif;line-height:1;transform:rotate(8deg);box-shadow:0 2px 3px rgb(59 31 20/.2),0 8px 16px -6px rgb(59 31 20/.45)}.ds-sticker small{font-size:12px;font-weight:700}.ds-sticker b{font-size:16px;font-weight:800}"
+    },
+    {
+      "name": "Bouton principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Pilule chocolat vers les produits.",
+      "html": "<a class=\"ds-btn\" href=\"#\">Voir les chocolats ↓</a>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:999px;background:#3b1f14;color:#fff;font:800 17px 'Bricolage Grotesque',sans-serif;text-decoration:none;transition:background .2s}.ds-btn:hover{background:#5c3a2c}.ds-btn:focus-visible{outline:3px solid #3b1f14;outline-offset:3px}"
+    },
+    {
+      "name": "Date de saison",
+      "kind": "chip",
+      "refersTo": "date-sticker",
+      "description": "La seule touche rouge.",
+      "html": "<span class=\"ds-date\">Commandes jusqu'au 11 décembre</span>",
+      "css": ".ds-date{display:inline-block;padding:8px 16px;border-radius:999px;background:#c4161c;color:#fff;font:800 17px 'Bricolage Grotesque',sans-serif;transform:rotate(-3deg)}"
+    },
+    {
+      "name": "Tuile de grille de prix",
+      "kind": "card",
+      "refersTo": "price-tier",
+      "description": "Quantité, prix total, prix par pot.",
+      "html": "<div class=\"ds-tier\"><span>2 pots</span><b>17,00 €</b><span>soit 8,50 € le pot</span></div>",
+      "css": ".ds-tier{display:grid;gap:4px;padding:16px;border-radius:20px;background:#f4a100;color:#3b1f14;font-family:'Bricolage Grotesque',sans-serif;width:160px}.ds-tier b{font-size:32px;font-weight:800;letter-spacing:-.04em}"
+    }
+  ],
+  "narrative": {
+    "northStar": "L'étal du producteur",
+    "overview": "Les produits en grand, leur prix collé dessus en pastille ronde, une couleur franche par rayon qui remplit tout l'écran.",
+    "keyCharacteristics": ["Aplats pleine largeur par catégorie", "Pastilles de prix rondes", "Titres énormes et serrés"],
+    "rules": [
+      { "name": "Une couleur par rayon", "body": "Saison sur miel, miel sur blanc, bougies sur sapin.", "section": "colors" },
+      { "name": "Le rouge, c'est la date", "body": "La groseille ne sert qu'à la date de la saison.", "section": "colors" }
+    ],
+    "dos": ["Photo en grand et prix dessus", "Un mot sur chaque statut"],
+    "donts": ["Plus de deux pastilles par photo", "Pas de rouge hors date", "Pas de deuxième police"]
+  }
+}

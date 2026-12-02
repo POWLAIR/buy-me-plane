@@ -66,6 +66,7 @@ function checkCategory(category, seenIds) {
   if (!Array.isArray(category.products)) problems.push('products doit être une liste');
   if (!isOptionalText(category.intro)) problems.push('intro invalide');
   if (!isOptionalText(category.unit)) problems.push('unit invalide');
+  if (!isOptionalText(category.short)) problems.push('short invalide');
   if (category.seasonal !== undefined) {
     const s = category.seasonal;
     if (!isObject(s)) problems.push('seasonal invalide');
@@ -99,7 +100,9 @@ function checkProduct(product, hasTiers, seenIds) {
   if (!Array.isArray(formats) || formats.length === 0) return problems.concat('formats manquants');
   formats.forEach((format, i) => {
     if (!isObject(format)) return problems.push(`formats[${i}] invalide`);
-    if (!isNumber(format.weightG) || format.weightG <= 0) problems.push(`formats[${i}].weightG invalide`);
+    if (format.weightG !== undefined && (!isNumber(format.weightG) || format.weightG <= 0)) {
+      problems.push(`formats[${i}].weightG invalide`);
+    }
     if (format.price !== undefined && (!isNumber(format.price) || format.price < 0)) {
       problems.push(`formats[${i}].price invalide`);
     }
@@ -132,15 +135,6 @@ function pricePerKg(price, weightG) {
   return roundCents(price / (weightG / 1000));
 }
 
-function startingPriceText(product, unitPrice) {
-  if (product.status === 'sur-demande' || !product.formats) return 'Prix sur demande';
-  const smallest = product.formats.reduce((a, b) => (b.weightG < a.weightG ? b : a));
-  const price = formatPrice(smallest, unitPrice);
-  if (price === undefined || price === null) return 'Prix sur demande';
-  const several = product.formats.length > 1 || unitPrice !== null;
-  return several ? `dès ${money.format(price)}` : money.format(price);
-}
-
 function plural(unit, count) {
   return count > 1 && !unit.endsWith('s') ? `${unit}s` : unit;
 }
@@ -160,87 +154,122 @@ function setText(element, text) {
   }
 }
 
-function renderTiers(category) {
-  const unit = isText(category.unit) ? category.unit.trim() : 'unité';
-  const table = document.createElement('table');
-  table.className = 'price-table price-table--tiers';
-  table.createCaption().textContent = 'Prix dégressifs';
-  const head = table.createTHead().insertRow();
-  for (const label of ['Quantité', 'Prix', `Prix par ${unit}`]) {
-    const th = document.createElement('th');
-    th.scope = 'col';
-    th.textContent = label;
-    head.append(th);
-  }
-  const body = table.createTBody();
-  for (const tier of category.priceTiers) {
-    const total = tier.qty + (tier.bonusQty ?? 0);
-    const row = body.insertRow();
-    const qty = row.insertCell();
-    qty.textContent = `${tier.qty} ${plural(unit, tier.qty)}${isText(tier.note) ? ` ${tier.note}` : ''}`;
-    row.insertCell().textContent = money.format(tier.price);
-    const per = row.insertCell();
-    per.textContent = money.format(roundCents(tier.price / total));
-    if (total !== tier.qty) per.textContent += ` (sur ${total} ${plural(unit, total)})`;
-  }
-  return table;
+function make(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text !== undefined) element.textContent = text;
+  return element;
 }
 
-function renderMedia(product, category, eager) {
-  const photo = product.photos?.[0];
-  if (!photo) {
-    const placeholder = document.createElement('span');
-    placeholder.className = 'product__placeholder';
-    placeholder.dataset.category = category.id;
-    placeholder.setAttribute('aria-hidden', 'true');
-    placeholder.textContent = category.name.trim().charAt(0);
-    return placeholder;
+// Le prix d'un produit, comme une pastille collée sur sa photo.
+function priceSticker(product, unitPrice) {
+  if (product.status === 'epuise') return make('span', 'sticker sticker--out', 'Épuisé');
+  const prices = (product.formats ?? []).map((f) => formatPrice(f, unitPrice)).filter(isNumber);
+  if (product.status === 'sur-demande' || !prices.length) {
+    return make('span', 'sticker sticker--ask', 'Prix sur demande');
   }
+  const sticker = make('span', 'sticker sticker--price');
+  const several = product.formats.length > 1 || unitPrice !== null;
+  if (several) sticker.append(make('small', '', 'dès'));
+  sticker.append(make('b', '', money.format(Math.min(...prices))));
+  return sticker;
+}
+
+function renderTiers(category) {
+  const unit = isText(category.unit) ? category.unit.trim() : 'unité';
+  const wrap = make('div', 'tiers');
+  wrap.append(make('h3', 'tiers__title', `Plus on prend de ${plural(unit, 2)}, moins c'est cher`));
+  const list = make('ul', 'tiers__list');
+  for (const tier of category.priceTiers) {
+    const total = tier.qty + (tier.bonusQty ?? 0);
+    const item = make('li', 'tier');
+    item.append(make('span', 'tier__qty', `${tier.qty} ${plural(unit, tier.qty)}`));
+    if (isText(tier.note)) item.append(make('span', 'tier__note', tier.note));
+    item.append(make('span', 'tier__price', money.format(tier.price)));
+    const per = roundCents(tier.price / total);
+    item.append(make('span', 'tier__per', `soit ${money.format(per)} le ${unit}`));
+    if (total !== tier.qty) item.classList.add('tier--best');
+    list.append(item);
+  }
+  wrap.append(list);
+  return wrap;
+}
+
+function photoElement(photo, alt, eager, sizes) {
   const img = document.createElement('img');
   const small = photo.replace(/\.webp$/, '-600.webp');
   img.src = small;
   img.srcset = `${small} 600w, ${photo} 1200w`;
-  img.sizes = '(min-width: 768px) 10rem, 6rem';
+  img.sizes = sizes;
   img.width = 600;
   img.height = 600;
-  img.alt = isText(product.tagline) ? `${product.name}, ${product.tagline}` : product.name;
+  img.alt = alt;
   img.loading = eager ? 'eager' : 'lazy';
   img.decoding = 'async';
   return img;
 }
 
+function renderMedia(product, eager) {
+  const photo = product.photos?.[0];
+  if (!photo) {
+    // Sans photo, le nom du produit occupe la vignette, en grand.
+    const tile = make('span', 'product__placeholder', product.name);
+    tile.setAttribute('aria-hidden', 'true');
+    return tile;
+  }
+  const alt = isText(product.tagline) ? `${product.name}, ${product.tagline}` : product.name;
+  return photoElement(photo, alt, eager, '(min-width: 768px) 18rem, 50vw');
+}
+
 function renderFormats(table, product, unitPrice) {
-  if (product.status === 'sur-demande' || !product.formats) return;
+  if (product.status === 'sur-demande' || !product.formats) return false;
+  // Sans poids, le tableau n'apprendrait rien de plus que la pastille de prix.
+  if (!product.formats.some((format) => isNumber(format.weightG))) return false;
   const body = table.tBodies[0];
   for (const format of product.formats) {
     const price = formatPrice(format, unitPrice);
+    const hasPrice = isNumber(price);
     const row = body.insertRow();
-    const label = `${grams.format(format.weightG)} g`;
-    row.insertCell().textContent = isText(format.label) ? `${label} · ${format.label}` : label;
-    row.insertCell().textContent = price === null || price === undefined ? 'Sur demande' : money.format(price);
+    const parts = [isNumber(format.weightG) ? `${grams.format(format.weightG)} g` : null, format.label].filter(isText);
+    row.insertCell().textContent = parts.join(' · ') || '—';
+    row.insertCell().textContent = hasPrice ? money.format(price) : 'Sur demande';
     row.insertCell().textContent =
-      price === null || price === undefined ? '—' : `${money.format(pricePerKg(price, format.weightG))}/kg`;
+      hasPrice && isNumber(format.weightG) ? `${money.format(pricePerKg(price, format.weightG))}/kg` : '—';
   }
   table.hidden = false;
+  return true;
+}
+
+// Une fiche sans rien de plus à montrer n'est pas dépliable : la carte suffit.
+function flattenCard(card) {
+  const flat = document.createElement('article');
+  flat.className = card.className;
+  flat.id = card.id;
+  const inner = make('div', 'product__summary');
+  inner.append(...card.querySelector('.product__summary').childNodes);
+  flat.append(inner);
+  return flat;
 }
 
 function renderProduct(product, category, unitPrice, eager) {
   const card = cloneTemplate('tpl-product');
   card.id = product.id;
   card.classList.add(`product--${product.status}`);
-  card.querySelector('.product__media').append(renderMedia(product, category, eager));
+  const media = card.querySelector('.product__media');
+  media.append(renderMedia(product, eager), priceSticker(product, unitPrice));
   card.querySelector('.product__name').textContent = product.name;
 
   const badge = card.querySelector('.badge');
   badge.textContent = STATUS_LABELS[product.status];
   badge.classList.add(`badge--${product.status}`);
 
-  card.querySelector('.product__price').textContent = startingPriceText(product, unitPrice);
   setText(card.querySelector('.product__tagline'), product.tagline);
   setText(card.querySelector('.product__description'), product.description);
   setText(card.querySelector('.product__origin'), product.origin);
-  renderFormats(card.querySelector('.product__formats'), product, unitPrice);
+  const hasFormats = renderFormats(card.querySelector('.product__formats'), product, unitPrice);
+  if (!hasFormats && !isText(product.description) && !isText(product.origin)) return flattenCard(card);
 
+  card.querySelector('.product__summary').append(make('span', 'product__more', 'Détails'));
   // Ouvrir une fiche met son ancre dans l'URL, pour copier un lien direct.
   card.addEventListener('toggle', () => {
     if (card.open && location.hash !== `#${product.id}`) history.replaceState(null, '', `#${product.id}`);
@@ -248,9 +277,34 @@ function renderProduct(product, category, unitPrice, eager) {
   return card;
 }
 
+// La saison s'ouvre sur son premier produit en grand, prix et date collés dessus.
+function renderHero(section, category, products, unitPrice) {
+  const featured = products.find((p) => p.photos?.length && p.status !== 'epuise');
+  const hero = section.querySelector('.hero');
+  const figure = hero.querySelector('.hero__figure');
+  if (featured) {
+    const alt = isText(featured.tagline) ? `${featured.name}, ${featured.tagline}` : featured.name;
+    figure.append(photoElement(featured.photos[0], alt, true, '(min-width: 768px) 34rem, 92vw'));
+    const price = priceSticker(featured, unitPrice);
+    price.classList.add('sticker--hero', 'slap');
+    figure.append(price);
+    const caption = make('figcaption', 'hero__caption', featured.name);
+    figure.append(caption);
+  } else {
+    figure.remove();
+  }
+  const date = make('span', 'sticker sticker--date slap', category.seasonal.label);
+  hero.prepend(date);
+  const cta = hero.querySelector('.hero__cta');
+  cta.href = `#${category.id}-produits`;
+  cta.textContent = `Voir les ${(category.short ?? category.name).toLowerCase()}`;
+  hero.hidden = false;
+}
+
 function renderCategory(category, products, imageBudget) {
   const section = cloneTemplate('tpl-category');
   section.id = category.id;
+  section.classList.add(`category--${category.id}`);
   const titleId = `${category.id}-titre`;
   section.setAttribute('aria-labelledby', titleId);
   const title = section.querySelector('.category__title');
@@ -258,15 +312,17 @@ function renderCategory(category, products, imageBudget) {
   title.textContent = category.name;
   setText(section.querySelector('.category__intro'), category.intro);
 
+  const unitPrice = tierUnitPrice(category.priceTiers);
   if (category.seasonal) {
+    // Le titre de l'offre (« Édition Noël ») devient le titre ; le nom de la catégorie passe dessous.
     section.classList.add('category--seasonal');
-    const kicker = section.querySelector('.category__kicker');
-    if (isText(category.seasonal.title)) kicker.textContent = category.seasonal.title;
-    kicker.hidden = false;
-    setText(section.querySelector('.category__deadline'), category.seasonal.label);
+    if (isText(category.seasonal.title)) {
+      title.textContent = category.seasonal.title;
+      setText(section.querySelector('.category__subtitle'), category.name);
+    }
+    renderHero(section, category, products, unitPrice);
   }
 
-  const unitPrice = tierUnitPrice(category.priceTiers);
   if (category.priceTiers) {
     const tiers = section.querySelector('.category__tiers');
     tiers.append(renderTiers(category));
@@ -274,10 +330,20 @@ function renderCategory(category, products, imageBudget) {
   }
 
   const list = section.querySelector('.category__products');
+  list.id = `${category.id}-produits`;
   for (const product of products) {
     list.append(renderProduct(product, category, unitPrice, imageBudget.count-- > 0));
   }
   return section;
+}
+
+function renderNav(prepared) {
+  const nav = document.getElementById('nav');
+  for (const { category } of prepared) {
+    const link = make('a', '', category.short ?? category.name);
+    link.href = `#${category.id}`;
+    nav.append(link);
+  }
 }
 
 function prepareCategories(data, today) {
@@ -335,18 +401,18 @@ async function main() {
     return;
   }
 
-  const prepared = prepareCategories(data, parisToday());
+  const prepared = prepareCategories(data, parisToday()).sort(
+    (a, b) => Boolean(b.category.seasonal) - Boolean(a.category.seasonal),
+  );
   // Les offres de saison passent devant, dans l'ordre du JSON ; le budget d'images
   // chargées tout de suite suit donc cet ordre d'affichage.
   const imageBudget = { count: EAGER_IMAGES };
   const seasonal = document.getElementById('seasonal');
   const permanent = document.getElementById('permanent');
-  for (const isSeasonal of [true, false]) {
-    for (const { category, products } of prepared) {
-      if (Boolean(category.seasonal) !== isSeasonal) continue;
-      (isSeasonal ? seasonal : permanent).append(renderCategory(category, products, imageBudget));
-    }
+  for (const { category, products } of prepared) {
+    (category.seasonal ? seasonal : permanent).append(renderCategory(category, products, imageBudget));
   }
+  renderNav(prepared);
   if (!prepared.length) showStatus('Aucun produit pour le moment.');
 
   openFromHash();

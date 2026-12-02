@@ -4,26 +4,51 @@
     {
       "id": "chocolats-noel",
       "name": "Chocolats artisanaux",
-      "seasonal": { "until": "2026-12-11", "title": "Édition Noël", "label": "Commandes jusqu'au 11 décembre" },
+      "short": "Chocolats",
+      "seasonal": {
+        "until": "2026-12-11",
+        "title": "Édition Noël",
+        "label": "Commandes jusqu'au 11 décembre"
+      },
       "products": [
         {
           "id": "ballotin-guinettes",
+          "photos": [
+            "img/ballotin-guinettes.webp"
+          ],
           "name": "Ballotin de guinettes",
           "status": "dispo",
           "tagline": "Cerises à la liqueur enrobées de chocolat",
           "formats": [
-            { "weightG": 285, "price": 16.5, "label": "12-14 guinettes" },
-            { "weightG": 431, "price": 25, "label": "20-22 guinettes" }
+            {
+              "weightG": 285,
+              "price": 16.5,
+              "label": "12-14 guinettes"
+            },
+            {
+              "weightG": 431,
+              "price": 25,
+              "label": "20-22 guinettes"
+            }
           ]
         },
         {
           "id": "ballotin-assortiment",
+          "photos": [
+            "img/ballotin-assortiment.webp"
+          ],
           "name": "Ballotin assortiment",
           "status": "dispo",
           "tagline": "Truffes, orangettes, rochers, guinettes",
           "formats": [
-            { "weightG": 300, "price": 13.5 },
-            { "weightG": 500, "price": 22.5 }
+            {
+              "weightG": 300,
+              "price": 13.5
+            },
+            {
+              "weightG": 500,
+              "price": 22.5
+            }
           ]
         }
       ]
@@ -31,13 +56,28 @@
     {
       "id": "miel",
       "name": "Miel",
+      "short": "Miel",
       "intro": "Variétés mélangeables : la grille s'applique au nombre total de pots.",
       "unit": "pot",
       "priceTiers": [
-        { "qty": 1, "price": 9 },
-        { "qty": 2, "price": 17 },
-        { "qty": 3, "price": 25 },
-        { "qty": 6, "price": 50, "bonusQty": 1, "note": "+ le 7e offert" }
+        {
+          "qty": 1,
+          "price": 9
+        },
+        {
+          "qty": 2,
+          "price": 17
+        },
+        {
+          "qty": 3,
+          "price": 25
+        },
+        {
+          "qty": 6,
+          "price": 50,
+          "bonusQty": 1,
+          "note": "+ le 7e offert"
+        }
       ],
       "products": [
         {
@@ -45,33 +85,208 @@
           "name": "Acacia",
           "status": "dispo",
           "tagline": "Doux, liquide",
-          "formats": [{ "weightG": 500 }]
+          "formats": [
+            {
+              "weightG": 500
+            }
+          ],
+          "origin": "Récolté au Rucher de Rimons par Bruno et Odile Claverie, apiculteurs récoltants."
         },
         {
           "id": "miel-fleurs",
           "name": "Fleurs",
           "status": "dispo",
           "tagline": "Fruité, cristallisé",
-          "formats": [{ "weightG": 500 }]
+          "formats": [
+            {
+              "weightG": 500
+            }
+          ],
+          "origin": "Récolté au Rucher de Rimons par Bruno et Odile Claverie, apiculteurs récoltants."
         },
         {
           "id": "miel-foret",
           "name": "Forêt",
           "status": "dispo",
           "tagline": "Miellat, liquide",
-          "formats": [{ "weightG": 500 }]
+          "formats": [
+            {
+              "weightG": 500
+            }
+          ],
+          "origin": "Récolté au Rucher de Rimons par Bruno et Odile Claverie, apiculteurs récoltants."
         }
       ]
     },
     {
       "id": "bougies",
-      "name": "Bougies",
+      "name": "Bougies à la cire d'abeille",
+      "short": "Bougies",
       "products": [
         {
-          "id": "bougies-cire-abeille",
-          "name": "Bougies à la cire d'abeille",
-          "status": "sur-demande",
-          "tagline": "Infos et prix par message"
+          "id": "bougie-lys",
+          "name": "Lys",
+          "status": "dispo",
+          "tagline": "Grand cylindre sculpté",
+          "formats": [
+            {
+              "price": 18
+            }
+          ],
+          "photos": [
+            "img/bougie-lys.webp"
+          ]
+        },
+        {
+          "id": "bougie-torsade",
+          "name": "Torsade",
+          "status": "dispo",
+          "tagline": "Cylindre à cannelures torsadées",
+          "formats": [
+            {
+              "price": 15
+            }
+          ],
+          "photos": [
+            "img/bougie-torsade.webp"
+          ]
+        },
+        {
+          "id": "bougie-grand-sapin-lettre",
+          "name": "Grand sapin lettre",
+          "status": "dispo",
+          "tagline": "Sapin, grand modèle",
+          "formats": [
+            {
+              "price": 9
+            }
+          ],
+          "photos": [
+            "img/bougie-grand-sapin-lettre.webp"
+          ]
+        },
+        {
+          "id": "bougie-pigne-de-pin",
+          "name": "Pigne de pin",
+          "status": "dispo",
+          "tagline": "Cylindre orné d'une pomme de pin",
+          "formats": [
+            {
+              "price": 9
+            }
+          ],
+          "photos": [
+            "img/bougie-pigne-de-pin.webp"
+          ]
+        },
+        {
+          "id": "bougie-boule-nid",
+          "name": "Boule nid",
+          "status": "dispo",
+          "tagline": "Boule à alvéoles",
+          "formats": [
+            {
+              "price": 9
+            }
+          ],
+          "photos": [
+            "img/bougie-boule-nid.webp"
+          ]
+        },
+        {
+          "id": "bougie-cylindre-sapin",
+          "name": "Cylindre sapin",
+          "status": "dispo",
+          "tagline": "Cylindre à base de branches",
+          "formats": [
+            {
+              "price": 7.5
+            }
+          ],
+          "photos": [
+            "img/bougie-cylindre-sapin.webp"
+          ]
+        },
+        {
+          "id": "bougie-fougere",
+          "name": "Fougère",
+          "status": "dispo",
+          "tagline": "Cylindre à motif de fougère",
+          "formats": [
+            {
+              "price": 7.5
+            }
+          ]
+        },
+        {
+          "id": "bougie-sapin-neige",
+          "name": "Sapin neige",
+          "status": "dispo",
+          "tagline": "Sapin aux branches tombantes",
+          "formats": [
+            {
+              "price": 7
+            }
+          ],
+          "photos": [
+            "img/bougie-sapin-neige.webp"
+          ]
+        },
+        {
+          "id": "bougie-sapin-cadeau",
+          "name": "Sapin cadeau",
+          "status": "dispo",
+          "tagline": "Petit sapin",
+          "formats": [
+            {
+              "price": 6.5
+            }
+          ],
+          "photos": [
+            "img/bougie-sapin-cadeau.webp"
+          ]
+        },
+        {
+          "id": "bougie-petit-sapin-lettre",
+          "name": "Petit sapin lettre",
+          "status": "dispo",
+          "tagline": "Sapin, petit modèle",
+          "formats": [
+            {
+              "price": 6.5
+            }
+          ],
+          "photos": [
+            "img/bougie-petit-sapin-lettre.webp"
+          ]
+        },
+        {
+          "id": "bougie-pigne",
+          "name": "Pigne",
+          "status": "dispo",
+          "tagline": "Pomme de pin",
+          "formats": [
+            {
+              "price": 4.5
+            }
+          ],
+          "photos": [
+            "img/bougie-pigne.webp"
+          ]
+        },
+        {
+          "id": "bougies-fines",
+          "name": "Bougie fine",
+          "status": "dispo",
+          "tagline": "Chandelle droite ou torsadée",
+          "formats": [
+            {
+              "price": 2.5
+            }
+          ],
+          "photos": [
+            "img/bougies-fines.webp"
+          ]
         }
       ]
     }
