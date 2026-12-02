@@ -42,6 +42,9 @@
   --gap-x: 0.75rem;
   --gap-y: 1.75rem;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Volets : courbe et durée des feuilles iOS, reprises par Vaul. */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --press: scale(0.97); /* retour visuel au toucher, à la place du surlignage du navigateur */
 }
 
 /* --- Base --------------------------------------------------------------------- */
@@ -56,6 +59,14 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-padding-top: calc(var(--announce-h) + var(--sticky-h) + 1rem);
+  /* La barre de défilement garde sa place quand un volet bloque la page : rien ne saute. */
+  scrollbar-gutter: stable;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
@@ -67,6 +78,7 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   font-feature-settings: 'cv11', 'ss01';
+  -webkit-tap-highlight-color: transparent;
 }
 
 [hidden] {
@@ -233,7 +245,12 @@ button {
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
-  transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+  transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease),
+    transform 0.2s var(--ease);
+}
+
+.aisle:active {
+  transform: var(--press);
 }
 
 .aisle[aria-current] {
@@ -460,12 +477,18 @@ main:focus {
   color: var(--ink);
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.2);
   cursor: pointer;
-  transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease), transform 0.2s var(--ease);
 }
 
+.product__add:active {
+  transform: scale(0.9);
+}
+
+/* Le « + » cède la place à la coche en fondu, avec un léger zoom. */
 .product__add .icon {
   grid-area: 1 / 1;
   font-size: 1.25rem;
+  transition: opacity 0.2s var(--ease), transform 0.3s var(--ease), visibility 0.2s;
 }
 
 /* Produit à choix : la même pastille, en icône seule ; le clic va à la carte dessous. */
@@ -481,6 +504,8 @@ main:focus {
 .product__add .icon:last-child,
 .product__add--done .icon:first-child {
   visibility: hidden;
+  opacity: 0;
+  transform: scale(0.5);
 }
 
 .product__add--done {
@@ -490,6 +515,8 @@ main:focus {
 
 .product__add--done .icon:last-child {
   visibility: visible;
+  opacity: 1;
+  transform: none;
 }
 
 /* La carte entière est un bouton qui ouvre le volet du produit. */
@@ -513,13 +540,18 @@ main:focus {
   border-radius: var(--radius);
   overflow: hidden;
   background: var(--surface);
+  transition: transform 0.25s var(--ease);
+}
+
+.product__summary:active .product__media {
+  transform: scale(0.98);
 }
 
 .product__media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.4s var(--ease);
+  transition: transform 0.4s var(--ease), opacity 0.35s ease;
 }
 
 .swatch {
@@ -708,7 +740,11 @@ main:focus {
   font-weight: 500;
   cursor: pointer;
   list-style: none;
-  transition: background-color 0.2s var(--ease);
+  transition: background-color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+.button:active:not(:disabled) {
+  transform: var(--press);
 }
 
 .button::-webkit-details-marker {
@@ -762,48 +798,45 @@ main:focus {
   background: var(--bg);
   color: var(--ink);
   box-shadow: 0 -8px 32px rgb(0 0 0 / 0.16);
-  transition: transform 0.28s var(--ease);
+  transform: none;
+  /* Des transitions plutôt que des keyframes : on peut les interrompre (refermer
+     pendant l'ouverture, rouvrir pendant la fermeture) et elles repartent de la
+     position réelle du volet, y compris là où le doigt l'a laissé. */
+  transition: transform 0.5s var(--ease-drawer);
+  --drawer-hidden: translateY(100%);
 }
 
-.drawer[open] {
-  animation: sheet-in 0.38s var(--ease);
+/* Point de départ de l'ouverture : app.js affiche le volet avec cette classe,
+   puis la retire pour qu'il glisse en place. */
+.drawer--entering {
+  transform: var(--drawer-hidden);
 }
 
 .drawer--closing[open] {
-  animation: sheet-out 0.26s cubic-bezier(0.4, 0, 1, 1) forwards;
+  transform: var(--drawer-hidden);
+  transition-duration: 0.35s;
 }
 
+/* Le fond s'éclaircit à mesure qu'on tire le volet (--drag, de 0 à 1, posé par app.js). */
 .drawer::backdrop {
   background: rgb(26 26 24 / 0.45);
-  animation: backdrop-in 0.3s ease;
+  opacity: calc(1 - var(--drag, 0));
+  transition: opacity 0.5s var(--ease-drawer);
+}
+
+.drawer--entering::backdrop {
+  opacity: 0;
 }
 
 .drawer--closing::backdrop {
-  animation: backdrop-out 0.26s ease forwards;
+  opacity: 0;
+  transition-duration: 0.35s;
 }
 
-@keyframes sheet-in {
-  from {
-    transform: translateY(100%);
-  }
-}
-
-@keyframes sheet-out {
-  to {
-    transform: translateY(100%);
-  }
-}
-
-@keyframes backdrop-in {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes backdrop-out {
-  to {
-    opacity: 0;
-  }
+/* Pendant le geste, le volet suit le doigt sans retard. */
+.drawer--dragging,
+.drawer--dragging::backdrop {
+  transition: none;
 }
 
 body:has(.drawer[open]) {
@@ -933,7 +966,7 @@ body:has(.drawer[open]) {
   height: min(34vh, 22rem);
   margin: 0 calc(-1 * var(--pad));
   overflow: hidden;
-  background: var(--surface);
+  background: var(--surface) center / cover no-repeat;
 }
 
 .sheet__media img,
@@ -942,6 +975,10 @@ body:has(.drawer[open]) {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.sheet__media img {
+  transition: opacity 0.35s ease;
 }
 
 .sheet__media .jar {
@@ -953,6 +990,13 @@ body:has(.drawer[open]) {
 .product--epuise .sheet__media .swatch {
   filter: grayscale(1);
   opacity: 0.45;
+}
+
+/* Une photo pas encore chargée reste transparente, puis apparaît en fondu (app.js).
+   Placé après les règles des produits épuisés, qu'il doit emporter. */
+img.is-loading,
+.product--epuise img.is-loading {
+  opacity: 0;
 }
 
 .sheet__head {
@@ -1174,6 +1218,10 @@ label.format:has(:checked) {
 
 .choice[open] .choice__head .icon {
   transform: rotate(180deg);
+}
+
+.choice[open] .choice__body {
+  animation: reveal 0.3s var(--ease);
 }
 
 .choice__body {
@@ -1495,6 +1543,20 @@ label.format:has(:checked) {
   font-weight: 600;
   box-shadow: 0 6px 20px rgb(0 0 0 / 0.22);
   cursor: pointer;
+  /* Joué à chaque fois que le bouton réapparaît (premier article ajouté). */
+  animation: cart-in 0.4s var(--ease);
+  transition: transform 0.2s var(--ease);
+}
+
+.cart-button:active {
+  transform: var(--press);
+}
+
+@keyframes cart-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem) scale(0.9);
+  }
 }
 
 .cart-button:focus-visible {
@@ -1643,6 +1705,18 @@ body.has-cart {
 
 .more[open] > .more__toggle {
   display: none;
+}
+
+.more[open] > .products {
+  animation: reveal 0.45s var(--ease);
+}
+
+/* Contenu déplié : il glisse en place au lieu de surgir. */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
 }
 
 /* --- Marchés ------------------------------------------------------------------------ */
@@ -1989,14 +2063,7 @@ body.has-cart {
     height: 100%;
     border-radius: 0;
     box-shadow: -8px 0 32px rgb(0 0 0 / 0.12);
-  }
-
-  .drawer[open] {
-    animation-name: side-in;
-  }
-
-  .drawer--closing[open] {
-    animation-name: side-out;
+    --drawer-hidden: translateX(100%);
   }
 
   .drawer__panel {
@@ -2059,18 +2126,6 @@ body.has-cart {
 
   .category--list .product:nth-last-child(2):nth-child(odd) {
     border-bottom: 1px solid var(--line);
-  }
-}
-
-@keyframes side-in {
-  from {
-    transform: translateX(100%);
-  }
-}
-
-@keyframes side-out {
-  to {
-    transform: translateX(100%);
   }
 }
 

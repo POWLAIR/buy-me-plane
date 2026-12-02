@@ -263,6 +263,13 @@ function photoElement(photo, alt, eager, sizes) {
   img.alt = alt;
   img.loading = eager ? 'eager' : 'lazy';
   img.decoding = 'async';
+  // Fondu à l'arrivée de la photo, au lieu d'une apparition brutale (styles.css).
+  if (!img.complete) {
+    img.classList.add('is-loading');
+    const shown = () => img.classList.remove('is-loading');
+    img.addEventListener('load', shown, { once: true });
+    img.addEventListener('error', shown, { once: true });
+  }
   return img;
 }
 
@@ -518,56 +525,134 @@ function renderCategory(category, products, groups, imageBudget) {
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isBottomSheet = () => window.matchMedia('(max-width: 767.98px)').matches;
 
+// Ouverture : le volet s'affiche à sa place cachée (en bas, ou à droite dès 768 px),
+// puis glisse en place. Lancé ici plutôt qu'avec @starting-style, que tous les
+// navigateurs ne connaissent pas encore.
+function openDrawer(dialog) {
+  if (dialog.open) return;
+  dialog.classList.add('drawer--entering');
+  dialog.showModal();
+  // Lire le style fige la position cachée du volet et du fond : sans ça, le navigateur
+  // ne verrait que la position finale et n'animerait rien.
+  void getComputedStyle(dialog).transform;
+  void getComputedStyle(dialog, '::backdrop').opacity;
+  dialog.classList.remove('drawer--entering');
+}
+
 function closeDrawer(dialog) {
   if (!dialog.open || dialog.classList.contains('drawer--closing')) return;
   let timer = null;
   const finish = (animated = true) => {
     clearTimeout(timer);
-    dialog.removeEventListener('animationend', onEnd);
-    // Rouvert pendant l'animation : on le laisse ouvert.
+    dialog.removeEventListener('transitionend', onEnd);
+    // Rouvert pendant la fermeture : on le laisse ouvert.
     if (animated && !dialog.classList.contains('drawer--closing')) return;
     dialog.classList.remove('drawer--closing');
-    dialog.style.transform = '';
+    dialog.style.removeProperty('--drag');
     dialog.close();
   };
   const onEnd = (event) => {
-    if (event.target === dialog) finish();
+    if (event.target === dialog && event.propertyName === 'transform') finish();
   };
+  // Le volet repart de là où le doigt l'a laissé : la transition part de sa position réelle.
+  dialog.style.transform = '';
   if (prefersReducedMotion()) return finish(false);
   dialog.classList.add('drawer--closing');
-  dialog.addEventListener('animationend', onEnd);
-  // Filet de sécurité si l'animation ne se termine pas (onglet en arrière-plan…).
-  timer = setTimeout(finish, 450);
+  dialog.addEventListener('transitionend', onEnd);
+  // Filet de sécurité si la transition ne se termine pas (onglet en arrière-plan…).
+  timer = setTimeout(finish, 600);
 }
 
-// Tirer la poignée ou la barre du haut vers le bas : au-delà d'un seuil, ou d'un geste
-// rapide, le volet se ferme ; sinon il revient en place.
+// Tirer le volet vers le bas, par la poignée, la barre du haut ou le contenu quand il
+// est remonté tout en haut : il suit le doigt, se ferme au-delà d'un quart de sa hauteur
+// ou sur un geste vif, sinon revient en place. Le fond s'éclaircit en suivant.
 function setupSwipe(dialog) {
   let drag = null;
+  let frame = 0;
+  // Une seule mise à jour par image affichée, quel que soit le rythme des événements.
+  const paint = () => {
+    frame = 0;
+    if (!drag) return;
+    dialog.style.transform = `translateY(${drag.dy}px)`;
+    dialog.style.setProperty('--drag', String(Math.min(1, drag.dy / drag.height)));
+  };
+  const start = (source, y) => {
+    const now = performance.now();
+    drag = { source, y, dy: 0, height: dialog.offsetHeight, last: { y, time: now }, velocity: 0 };
+    dialog.classList.add('drawer--dragging');
+  };
+  const move = (y) => {
+    const now = performance.now();
+    const elapsed = now - drag.last.time;
+    // Vitesse du moment (px/ms), lissée : c'est l'élan au lâcher qui compte, pas la moyenne du geste.
+    if (elapsed > 0) drag.velocity = 0.8 * ((y - drag.last.y) / elapsed) + 0.2 * drag.velocity;
+    drag.last = { y, time: now };
+    drag.dy = Math.max(0, y - drag.y);
+    if (!frame) frame = requestAnimationFrame(paint);
+  };
+  const end = () => {
+    const { dy, height, velocity, last } = drag;
+    drag = null;
+    cancelAnimationFrame(frame);
+    frame = 0;
+    dialog.classList.remove('drawer--dragging');
+    // Un doigt resté immobile avant de lâcher n'a plus d'élan.
+    const flung = velocity > 0.4 && performance.now() - last.time < 100;
+    if (dy > height * 0.25 || (dy > 20 && flung)) closeDrawer(dialog);
+    else {
+      dialog.style.transform = '';
+      dialog.style.removeProperty('--drag');
+    }
+  };
+
   for (const handle of dialog.querySelectorAll('.drawer__grab, .drawer__bar')) {
     handle.addEventListener('pointerdown', (event) => {
-      if (!isBottomSheet() || event.button !== 0 || event.target.closest('button')) return;
-      drag = { id: event.pointerId, y: event.clientY, time: performance.now(), dy: 0 };
+      if (drag || !isBottomSheet() || event.button !== 0 || event.target.closest('button')) return;
+      start(event.pointerId, event.clientY);
       handle.setPointerCapture(event.pointerId);
-      dialog.style.transition = 'none';
     });
     handle.addEventListener('pointermove', (event) => {
-      if (!drag || event.pointerId !== drag.id) return;
-      drag.dy = Math.max(0, event.clientY - drag.y);
-      dialog.style.transform = `translateY(${drag.dy}px)`;
+      if (drag?.source === event.pointerId) move(event.clientY);
     });
     const release = (event) => {
-      if (!drag || event.pointerId !== drag.id) return;
-      const { dy, time } = drag;
-      drag = null;
-      dialog.style.transition = '';
-      const speed = dy / Math.max(1, performance.now() - time);
-      if (dy > 110 || (dy > 30 && speed > 0.5)) closeDrawer(dialog);
-      else dialog.style.transform = '';
+      if (drag?.source === event.pointerId) end();
     };
     handle.addEventListener('pointerup', release);
     handle.addEventListener('pointercancel', release);
   }
+
+  // Le contenu : un geste vers le bas, commencé alors qu'il est tout en haut, tire le
+  // volet ; tout autre geste fait défiler le contenu normalement.
+  const body = dialog.querySelector('.drawer__body');
+  let touch = null;
+  body.addEventListener('touchstart', (event) => {
+    const { clientX, clientY } = event.touches[0];
+    touch = !drag && body.scrollTop <= 0 && event.touches.length === 1 && isBottomSheet() && !event.target.closest('textarea')
+      ? { x: clientX, y: clientY }
+      : null;
+  }, { passive: true });
+  body.addEventListener('touchmove', (event) => {
+    if (!touch) return;
+    const { clientX, clientY } = event.touches[0];
+    if (!drag) {
+      const dx = clientX - touch.x;
+      const dy = clientY - touch.y;
+      // Décidé au premier mouvement, tant que le navigateur n'a pas commencé à défiler.
+      if (dy <= 0 || Math.abs(dx) > dy || body.scrollTop > 0 || !event.cancelable) {
+        touch = null;
+        return;
+      }
+      start('touch', touch.y);
+    }
+    event.preventDefault();
+    move(clientY);
+  }, { passive: false });
+  const releaseTouch = () => {
+    touch = null;
+    if (drag?.source === 'touch') end();
+  };
+  body.addEventListener('touchend', releaseTouch);
+  body.addEventListener('touchcancel', releaseTouch);
 }
 
 function setupDrawer(dialog) {
@@ -768,9 +853,18 @@ function openProduct(id) {
   const drawer = document.getElementById('product-drawer');
   sheet.id = id;
   drawer.className = `drawer drawer--product product--${product.status}`;
+  // Rouvert pendant qu'on le fermait d'un geste : il repart de sa place.
+  drawer.style.transform = '';
+  drawer.style.removeProperty('--drag');
 
   const media = drawer.querySelector('.sheet__media');
   media.replaceChildren(renderMedia(product, true, 'sheet'));
+  // La photo de la carte, déjà chargée, occupe la place pendant que la grande arrive :
+  // le volet monte avec son image au lieu d'un bloc gris. Pas pour un produit épuisé,
+  // dont la photo grisée et transparente laisserait voir celle en couleur dessous.
+  const thumb = document.getElementById(id)?.querySelector('.product__media img, img');
+  const placeholder = thumb?.complete && thumb.currentSrc && product.status !== 'epuise' ? thumb.currentSrc : '';
+  media.style.backgroundImage = placeholder ? `url("${placeholder}")` : '';
   setText(drawer.querySelector('.sheet__kicker'), entry.kicker);
   drawer.querySelector('.sheet__name').textContent = product.name;
   const status = drawer.querySelector('.sheet__line .status');
@@ -798,7 +892,7 @@ function openProduct(id) {
   setStepper(1);
 
   drawer.querySelector('.drawer__body').scrollTop = 0;
-  if (!drawer.open) drawer.showModal();
+  openDrawer(drawer);
 }
 
 function setupProductDrawer() {
@@ -1101,7 +1195,7 @@ async function copyMessage(button) {
 function setupCart() {
   const drawer = document.getElementById('cart-drawer');
   setupDrawer(drawer);
-  document.getElementById('cart-button').addEventListener('click', () => drawer.showModal());
+  document.getElementById('cart-button').addEventListener('click', () => openDrawer(drawer));
   drawer.querySelector('.cart__copy').addEventListener('click', (event) => copyMessage(event.currentTarget));
   drawer.querySelector('.cart__clear').addEventListener('click', () => {
     cart = [];
