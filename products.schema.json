@@ -242,6 +242,22 @@
           "type": "string",
           "description": "Nom court pour la barre de navigation (ex. Chocolats)"
         },
+        "icon": {
+          "enum": [
+            "coffret",
+            "miel",
+            "confiture",
+            "bougie"
+          ],
+          "description": "Pictogramme du rayon, dans la barre de navigation et devant le titre ; facultatif"
+        },
+        "layout": {
+          "enum": [
+            "cards",
+            "list"
+          ],
+          "description": "cards (défaut) : grille de cartes avec grandes photos ; list : liste compacte avec petites vignettes, pour un rayon long ou sans photos"
+        },
         "groups": {
           "type": "array",
           "description": "Sous-sections de la catégorie, dans l'ordre d'affichage ; chaque produit s'y range avec son champ group.",
@@ -350,6 +366,11 @@
         "group": {
           "type": "string",
           "description": "id de la sous-section (groups) où ranger le produit"
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Couleur du produit (#rrggbb), montrée en pastille quand il n'a pas de photo (ex. la teinte d'un miel)"
         }
       },
       "if": {

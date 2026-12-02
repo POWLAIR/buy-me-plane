@@ -1,37 +1,40 @@
-/* L'étal du producteur : des photos en grand, le prix collé dessus en pastille,
-   une couleur franche par catégorie. Toutes les valeurs passent par les tokens. */
+/* L'épicerie de quartier : une enseigne, une seule encre, et chaque prix affiché
+   comme une étiquette de rayon. Toutes les valeurs passent par les tokens. */
 
 @font-face {
-  font-family: 'Bricolage Grotesque';
-  src: url('fonts/bricolage-grotesque.woff2') format('woff2');
-  font-weight: 200 800;
-  font-stretch: 75% 100%;
+  font-family: 'Big Shoulders Display';
+  src: url('fonts/big-shoulders-display.woff2') format('woff2');
+  font-weight: 700 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('fonts/instrument-serif-italic.woff2') format('woff2');
+  font-style: italic;
+  font-weight: 400;
   font-display: swap;
 }
 
 /* --- Tokens ------------------------------------------------------------------- */
 
 :root {
-  --honey: #f4a100; /* la saison, les tuiles de prix */
-  --honey-deep: #d98a00;
-  --chocolate: #3b1f14; /* l'encre */
-  --chocolate-soft: #5c3a2c;
-  --fir: #1e5b3a; /* les bougies */
-  --fir-deep: #164a2e;
-  --plum: #6e1f3f; /* les confitures */
-  --berry: #c4161c; /* réservé à la date de la saison */
-  --white: #ffffff;
-  --snow: #fbf8f3; /* fond des cartes sur blanc */
-  --line: rgb(59 31 20 / 0.14);
-  --focus: #3b1f14;
+  --paper: #fbfaf6; /* le fond */
+  --white: #ffffff; /* les étiquettes */
+  --ink: #1e3b2c; /* l'encre unique : textes, filets, cadres */
+  --ink-soft: #536559; /* textes secondaires */
+  --line: #d3d8cd;
+  --honey: #eeb135; /* la meilleure offre, la sélection */
+  --honey-pale: #fbf0d2; /* fond du miel, des vignettes et de l'affichette */
+  --plum-pale: #f6e5ea; /* fond des confitures */
+  --berry: #b4231f; /* réservé à la date de la saison */
+  --ok: #2f8a4e;
+  --soon: #d9822b;
+  --out: #9a948a;
 
-  --font: 'Bricolage Grotesque', ui-rounded, 'Segoe UI', system-ui, sans-serif;
-
-  --title-xl: clamp(4.25rem, 19vw, 9.5rem);
-  --title-l: clamp(2.75rem, 12vw, 6rem);
-  --text-s: 0.9375rem;
-  --text-m: 1rem;
-  --text-l: 1.25rem;
+  --sign: 'Big Shoulders Display', 'Arial Narrow', 'Roboto Condensed', sans-serif;
+  --serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --text: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -41,20 +44,17 @@
   --space-6: 2.5rem;
   --space-7: 4rem;
 
-  --radius-s: 12px;
-  --radius-m: 20px;
-  --radius-l: 28px;
-  --pill: 999px;
+  --gutter: max(1rem, env(safe-area-inset-left, 0px));
+  --gutter-r: max(1rem, env(safe-area-inset-right, 0px));
+  --content: 72rem;
+  --aside: 17rem;
   --tap: 44px;
-  --bar-h: 3.5rem;
+  --nav-h: 3.75rem;
+  --frame: 2px solid var(--ink);
 
-  --shadow-card: 0 1px 2px rgb(59 31 20 / 0.08), 0 12px 24px -16px rgb(59 31 20 / 0.45);
-  --shadow-sticker: 0 2px 3px rgb(59 31 20 / 0.2), 0 8px 16px -6px rgb(59 31 20 / 0.45);
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-
-  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 3v13M4.5 10.5 10 16l5.5-5.5' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  --external: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M7 4h9v9M16 4 5 15' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  --plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 4v12M4 10h12' stroke='%23000' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
+  /* alvéoles reprises de l'étiquette du Rucher de Rimons */
+  --hex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='49' viewBox='0 0 28 49'%3E%3Cpath fill='%231e3b2c' fill-opacity='.07' d='M13.99 9.25l13 7.5v15l-13 7.5L1 31.75v-15l12.99-7.5zM3 17.9v12.7l10.99 6.34 11-6.35V17.9l-11-6.34L3 17.9zM0 15l12.98-7.5V0h-2v6.35L0 12.69v2.3zm0 18.5L12.98 41v8h-2v-6.85L0 35.81v-2.3zM15 0v7.5L27.99 15H28v-2.31h-.01L17 6.35V0h-2zm0 49v-8l12.99-7.5H28v2.31h-.01L17 42.15V49h-2z'/%3E%3C/svg%3E");
+  --hexagon: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
 }
 
 /* --- Base --------------------------------------------------------------------- */
@@ -68,23 +68,22 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-padding-top: calc(var(--bar-h) + var(--space-3));
-  scrollbar-color: var(--chocolate) var(--white);
+  scroll-padding-top: calc(var(--nav-h) + var(--space-4));
+  scrollbar-color: var(--ink) var(--paper);
 }
 
 body {
   margin: 0;
-  background: var(--white);
-  color: var(--chocolate);
-  font-family: var(--font);
-  font-size: var(--text-m);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--text);
+  font-size: 1rem;
   line-height: 1.45;
-  font-variant-numeric: tabular-nums;
 }
 
 ::selection {
   background: var(--honey);
-  color: var(--chocolate);
+  color: var(--ink);
 }
 
 h1,
@@ -96,6 +95,7 @@ ul {
   margin: 0;
 }
 
+h1,
 h2,
 h3 {
   text-wrap: balance;
@@ -112,9 +112,8 @@ img {
 }
 
 :focus-visible {
-  outline: 3px solid var(--focus);
+  outline: 3px solid var(--ink);
   outline-offset: 3px;
-  border-radius: 6px;
 }
 
 [hidden] {
@@ -137,7 +136,7 @@ img {
   z-index: 30;
   padding: var(--space-2) var(--space-4);
   background: var(--white);
-  border-radius: var(--pill);
+  border: var(--frame);
   transform: translateY(-200%);
 }
 
@@ -146,434 +145,267 @@ img {
 }
 
 .notice {
-  margin: var(--space-6) var(--space-4);
+  max-width: var(--content);
+  margin: var(--space-6) auto;
   padding: var(--space-4);
-  background: var(--snow);
-  border-radius: var(--radius-s);
+  border: var(--frame);
+  background: var(--white);
 }
 
 main:focus {
   outline: none;
 }
 
-/* --- Barre du haut ------------------------------------------------------------ */
+.icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 
-.topbar {
+/* --- Enseigne ----------------------------------------------------------------- */
+
+.sign {
+  padding: var(--space-5) var(--gutter-r) var(--space-4) var(--gutter);
+  text-align: center;
+}
+
+.sign__name {
+  max-width: var(--content);
+  margin-inline: auto;
+  padding: var(--space-2) 0 var(--space-1);
+  border-block: 4px double var(--ink);
+  font: 900 clamp(3rem, 14vw, 5.5rem) / 0.9 var(--sign);
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+
+.sign__baseline {
+  max-width: 32ch;
+  margin: var(--space-3) auto 0;
+  font: italic 1.25rem / 1.25 var(--serif);
+  color: var(--ink-soft);
+}
+
+/* --- Rayons (navigation) ------------------------------------------------------ */
+
+.aisles {
   position: sticky;
   top: 0;
   z-index: 20;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  min-height: var(--bar-h);
-  padding: 0 var(--space-4);
-  background: var(--honey);
-  box-shadow: 0 1px 0 rgb(59 31 20 / 0.12);
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  padding-inline: max(0px, (100% - 48rem) / 2);
+  background: var(--paper);
+  border-block: var(--frame);
 }
 
-.topbar__logo {
-  flex-shrink: 0;
-  font-weight: 800;
-  font-size: 1.0625rem;
-  letter-spacing: -0.03em;
+.aisles__home {
+  display: none !important;
+}
+
+.aisles a[aria-current] {
+  background: var(--honey-pale);
+  box-shadow: inset 0 -3px 0 var(--ink);
+}
+
+.aisles a {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  min-height: var(--nav-h);
+  padding: var(--space-1) 2px;
   text-decoration: none;
-  white-space: nowrap;
+  font: 700 0.9375rem / 1 var(--sign);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 }
 
-.topbar__nav {
-  display: flex;
-  gap: 0;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
+.aisles a + a {
+  border-left: 1px solid var(--ink);
 }
 
-.topbar__nav a {
-  flex-shrink: 0;
+.aisles a:hover {
+  background: var(--honey-pale);
 }
 
-.topbar__nav a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap);
-  padding: 0 0.375rem;
-  font-weight: 600;
-  font-size: 0.875rem;
-  text-decoration: none;
-  border-radius: var(--pill);
+.aisles .icon {
+  width: 1.4rem;
+  height: 1.4rem;
 }
 
-.topbar__nav a:hover {
-  background: rgb(59 31 20 / 0.1);
-}
-
-/* --- Les cahiers : un aplat de couleur par catégorie --------------------------- */
+/* --- Rayon ---------------------------------------------------------------------- */
 
 .category {
-  padding: var(--space-6) var(--space-4) var(--space-7);
-  overflow-x: clip;
+  padding-block: var(--space-6);
+  border-top: var(--frame);
 }
 
-.category__inner {
-  max-width: 72rem;
-  margin: 0 auto;
-}
-
-.category__header {
-  margin-bottom: var(--space-5);
-}
-
-.category__title {
-  font-size: var(--title-l);
-  font-weight: 800;
-  line-height: 0.88;
-  letter-spacing: -0.045em;
-  font-stretch: 85%;
-}
-
-.category__subtitle {
-  margin-top: var(--space-3);
-  font-size: var(--text-l);
-  font-weight: 700;
-}
-
-.category__intro {
-  margin-top: var(--space-3);
-  max-width: 34rem;
-  font-size: 1.0625rem;
-}
-
-.category--seasonal {
-  background: var(--honey);
-  padding-top: var(--space-4);
-}
-
-.category--seasonal .category__title {
-  font-size: var(--title-xl);
-}
-
-.category--bougies {
-  background: var(--fir);
-  color: var(--white);
+.category--miel {
+  background: var(--honey-pale);
 }
 
 .category--confitures {
-  background: var(--plum);
+  background: var(--plum-pale);
+}
+
+.category__inner {
+  max-width: var(--content);
+  margin-inline: auto;
+  padding-left: var(--gutter);
+  padding-right: var(--gutter-r);
+}
+
+.category__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font: 900 clamp(2.5rem, 11vw, 3.25rem) / 0.9 var(--sign);
+  text-transform: uppercase;
+}
+
+.category__title .icon {
+  flex: none;
+  width: 2.1rem;
+  height: 2.1rem;
+}
+
+.category__title .icon svg {
+  stroke-width: 1.4;
+}
+
+.category__subtitle,
+.category__intro {
+  margin-top: var(--space-2);
+  font: italic 1.25rem / 1.3 var(--serif);
+  color: var(--ink-soft);
+}
+
+.category__tiers {
+  margin-top: var(--space-5);
+}
+
+.category__products {
+  margin-top: var(--space-5);
+}
+
+/* --- Offre de saison : l'affichette ------------------------------------------- */
+
+.category--seasonal {
+  padding-top: var(--space-5);
+  border-top: 0;
+}
+
+.category--seasonal .category__header {
+  margin: 5px;
+  padding: var(--space-5) var(--space-4);
+  text-align: center;
+  background: var(--hex) var(--honey-pale);
+  border: var(--frame);
+  outline: 1px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.category--seasonal .category__title {
+  justify-content: center;
+  font-size: clamp(4rem, 20vw, 7rem);
+  line-height: 0.86;
+}
+
+.category--seasonal .category__title .icon {
+  display: none;
+}
+
+.category--seasonal .category__subtitle {
+  margin-top: var(--space-3);
+  font-size: 1.45rem;
+  color: var(--ink);
+}
+
+.category__date {
+  display: inline-block;
+  margin-top: var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  background: var(--berry);
   color: var(--white);
+  border-radius: 999px;
+  font-weight: 700;
 }
 
-.category--bougies :focus-visible,
-.category--confitures :focus-visible {
-  outline-color: var(--white);
+.category--seasonal .category__intro {
+  margin-top: var(--space-3);
 }
 
-/* --- Sous-sections (Coffrets, Chocolats, Foie gras) ---------------------------- */
+/* Sous-sections (Coffrets, Chocolats, Foie gras) */
 
-.category__products.category__products--grouped {
-  display: block;
-}
-
-.group + .group,
-.group + .group__products {
+.category__products--grouped {
+  display: grid;
+  gap: var(--space-6);
   margin-top: var(--space-6);
 }
 
+.group__head {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
 .group__title {
-  font-size: clamp(1.75rem, 8vw, 2.75rem);
-  font-weight: 800;
-  line-height: 0.95;
-  letter-spacing: -0.04em;
+  padding-bottom: var(--space-1);
+  border-bottom: var(--frame);
+  font: 900 2rem / 1 var(--sign);
+  text-transform: uppercase;
 }
 
 .group__intro {
-  margin-top: var(--space-2);
-  font-size: 1.0625rem;
+  font: italic 1.2rem / 1.3 var(--serif);
+  color: var(--ink-soft);
 }
 
 .group__banner {
-  margin: var(--space-4) 0 var(--space-3);
+  margin-top: var(--space-2);
+  border: var(--frame);
+  overflow: hidden;
 }
 
 .group__banner img {
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 2 / 1;
   object-fit: cover;
-  border-radius: var(--radius-l);
-  background: var(--honey-deep);
-  box-shadow: var(--shadow-card);
-}
-
-.group__title + .group__products {
-  margin-top: var(--space-4);
-}
-
-/* --- L'ouverture de la saison ------------------------------------------------ */
-
-.hero {
-  position: relative;
-  margin-bottom: var(--space-6);
-}
-
-.hero__figure {
-  position: relative;
-  margin-top: var(--space-4);
-}
-
-.hero__figure img {
-  width: 100%;
-  aspect-ratio: 1;
-  object-fit: cover;
-  border-radius: var(--radius-l);
-  background: var(--honey-deep);
-  box-shadow: var(--shadow-card);
-}
-
-.hero__caption {
-  position: absolute;
-  left: var(--space-4);
-  bottom: var(--space-4);
-  padding: var(--space-1) var(--space-3);
-  background: var(--white);
-  border-radius: var(--pill);
-  font-weight: 700;
-}
-
-.hero__cta {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 3.25rem;
-  margin-top: var(--space-5);
-  padding: 0 var(--space-5);
-  background: var(--chocolate);
-  color: var(--white);
-  border-radius: var(--pill);
-  font-weight: 800;
-  font-size: 1.0625rem;
-  text-decoration: none;
-  transition: transform 0.2s var(--ease-out), background 0.2s;
-}
-
-.hero__cta::after {
-  content: '';
-  width: 1.125rem;
-  height: 1.125rem;
-  background: currentColor;
-  mask: var(--arrow) center / contain no-repeat;
-}
-
-.hero__cta:hover {
-  background: var(--chocolate-soft);
-  transform: translateY(-1px);
-}
-
-/* --- Pastilles autocollantes -------------------------------------------------- */
-
-.sticker {
-  --r: 8deg;
-  position: absolute;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  align-content: center;
-  text-align: center;
-  line-height: 1;
-  font-weight: 800;
-  transform: rotate(var(--r));
-  box-shadow: var(--shadow-sticker);
-}
-
-.sticker small {
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-
-/* Prix sur une carte : pastille ronde blanche, coin haut droit de la photo. */
-.sticker--price {
-  top: var(--space-2);
-  right: var(--space-2);
-  width: 4.25rem;
-  height: 4.25rem;
-  padding: var(--space-1);
-  border-radius: 50%;
-  background: var(--white);
-  color: var(--chocolate);
-}
-
-.sticker--price b {
-  font-size: 1rem;
-  letter-spacing: -0.02em;
-}
-
-.sticker--hero {
-  top: calc(-1 * var(--space-4));
-  right: var(--space-2);
-  width: 6.75rem;
-  height: 6.75rem;
-}
-
-.sticker--hero small {
-  font-size: 0.875rem;
-}
-
-.sticker--hero b {
-  font-size: 1.5rem;
-  letter-spacing: -0.04em;
-}
-
-.sticker--out,
-.sticker--ask {
-  --r: -6deg;
-  top: var(--space-3);
-  right: var(--space-2);
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--pill);
-  font-size: var(--text-s);
-}
-
-.sticker--out {
-  background: var(--chocolate);
-  color: var(--white);
-}
-
-.sticker--ask {
-  background: var(--white);
-  color: var(--chocolate);
-}
-
-/* La date de la saison : la seule touche rouge de la page. */
-.sticker--date {
-  --r: -3deg;
-  position: relative;
-  display: inline-block;
-  padding: var(--space-2) var(--space-4);
-  background: var(--berry);
-  color: var(--white);
-  border-radius: var(--pill);
-  font-size: 1.0625rem;
-}
-
-/* Les pastilles se collent à l'arrivée, une seule fois. */
-.slap {
-  animation: slap 0.55s var(--ease-out) both;
-}
-
-.sticker--hero.slap {
-  animation-delay: 0.25s;
-}
-
-@keyframes slap {
-  from {
-    transform: scale(1.35) rotate(calc(var(--r) - 10deg));
-  }
-  to {
-    transform: scale(1) rotate(var(--r));
-  }
-}
-
-/* --- Grille de prix du miel ------------------------------------------------ */
-
-.tiers {
-  margin-bottom: var(--space-6);
-}
-
-.tiers__title {
-  font-size: 1.5rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
-.tiers__note {
-  margin-top: var(--space-1);
-  color: var(--chocolate-soft);
-}
-
-.tiers__list {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-3);
-  margin-top: var(--space-4);
-  padding: 0;
-  list-style: none;
-}
-
-.tier {
-  display: grid;
-  align-content: start;
-  gap: var(--space-1);
-  padding: var(--space-4);
-  background: var(--honey);
-  border-radius: var(--radius-m);
-}
-
-.tier__qty {
-  font-weight: 700;
-  font-size: 1.0625rem;
-}
-
-.tier__note {
-  justify-self: start;
-  padding: 0 var(--space-2);
-  background: var(--white);
-  border-radius: var(--pill);
-  font-weight: 700;
-  font-size: var(--text-s);
-}
-
-.tier__price {
-  font-weight: 800;
-  font-size: 2rem;
-  letter-spacing: -0.04em;
-  line-height: 1.05;
-}
-
-.tier__per {
-  font-size: var(--text-s);
-}
-
-.tier--best {
-  background: var(--chocolate);
-  color: var(--white);
-}
-
-.tier--best .tier__note {
-  background: var(--honey);
-  color: var(--chocolate);
 }
 
 /* --- Cartes produit ----------------------------------------------------------- */
 
-.category__products,
-.group__products {
+.products {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
+  gap: var(--space-5) var(--space-3);
   align-items: start;
 }
 
 .product {
-  position: relative;
-  background: var(--white);
-  color: var(--chocolate);
-  border-radius: var(--radius-m);
-  box-shadow: var(--shadow-card);
+  min-width: 0;
 }
 
-.category--miel .product {
-  background: var(--snow);
+.product[open],
+.product--featured {
+  grid-column: 1 / -1;
 }
 
 .product__summary {
-  display: block;
+  display: flex;
+  flex-direction: column;
   list-style: none;
-  cursor: pointer;
-  border-radius: var(--radius-m);
-  -webkit-tap-highlight-color: transparent;
 }
 
-article.product .product__summary {
-  cursor: default;
+details > .product__summary {
+  cursor: pointer;
 }
 
 .product__summary::-webkit-details-marker {
@@ -581,174 +413,415 @@ article.product .product__summary {
 }
 
 .product__media {
-  position: relative;
   display: block;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: var(--honey-pale);
+  border: var(--frame);
+  border-bottom: 0;
 }
 
-.product__media img,
-.product__placeholder {
+.product__media img {
   width: 100%;
-  aspect-ratio: 1;
+  height: 100%;
   object-fit: cover;
-  border-radius: var(--radius-m) var(--radius-m) 0 0;
-  background: var(--honey);
 }
 
-/* Sans photo : le nom du produit, en grand, calé en bas à gauche pour laisser
-   le coin haut droit à la pastille de prix. */
+.product--epuise .product__media img {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+/* Sans photo : le nom écrit en grand, ou la couleur du produit dans une alvéole. */
 .product__placeholder {
   display: grid;
-  place-items: end start;
+  place-content: center;
+  height: 100%;
   padding: var(--space-3);
-  font-weight: 800;
-  font-size: clamp(1.5rem, 7vw, 2.25rem);
-  letter-spacing: -0.04em;
-  line-height: 0.95;
-  text-align: left;
-  color: var(--chocolate);
+  text-align: center;
+  background: var(--hex) var(--paper);
+  font: italic 2rem / 1 var(--serif);
 }
 
-/* Sur l'aplat miel de la saison, la tuile passe en chocolat pour se détacher. */
-.category--seasonal .product__placeholder {
-  background: var(--chocolate);
-  color: var(--honey);
-}
-
-/* Une fiche ouverte prend toute la largeur de la grille : formats et prix au kilo restent lisibles. */
-.product[open] {
-  grid-column: 1 / -1;
-}
-
-/* Sans photo, une tuile pleine largeur n'a pas besoin d'être carrée. */
-.product[open] .product__placeholder {
-  aspect-ratio: 5 / 2;
-}
-
-.product__head {
+.product__media:has(.swatch) {
   display: grid;
-  gap: var(--space-1);
-  padding: var(--space-3) var(--space-3) var(--space-4);
+  place-items: center;
+  background: var(--hex) var(--paper);
+}
+
+.swatch {
+  display: block;
+  width: 58%;
+  aspect-ratio: 1.12;
+  background: var(--swatch, var(--honey-pale));
+  clip-path: var(--hexagon);
+  box-shadow: inset 0 -0.6rem 0 rgb(0 0 0 / 0.08);
+}
+
+/* L'étiquette de rayon : nom et format à gauche, prix en gros à droite, prix au kilo dessous. */
+.shelf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 2px var(--space-2);
+  padding: var(--space-2);
+  background: var(--white);
+  border: var(--frame);
+}
+
+/* Le nom prend toute la largeur ; le format et le prix se partagent la ligne du dessous. */
+.shelf__label {
+  display: contents;
 }
 
 .product__name {
-  font-weight: 800;
-  font-size: 1.125rem;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  grid-column: 1 / -1;
+}
+
+.product__format {
+  align-self: end;
+  min-width: 0;
+}
+
+.shelf__price {
+  grid-column: 2;
+}
+
+.product__name {
+  display: block;
+  font: italic 1.3rem / 1.05 var(--serif);
+  overflow-wrap: anywhere;
+}
+
+.product__format {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.shelf__price {
+  text-align: right;
+}
+
+.amount {
+  white-space: nowrap;
+  font: 900 2rem / 0.9 var(--sign);
+}
+
+.amount__cents {
+  font-size: 0.55em;
+}
+
+.amount__from {
+  display: block;
+  font: 700 0.75rem / 1.3 var(--text);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.shelf__ask {
+  display: block;
+  max-width: 6.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink-soft);
+}
+
+.shelf__kg {
+  grid-column: 1 / -1;
+  margin-top: 3px;
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--line);
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.product__meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
 }
 
 .product__tagline {
-  color: var(--chocolate-soft);
-  line-height: 1.3;
+  color: var(--ink-soft);
+}
+
+/* Statut : toujours un mot, la pastille de couleur n'est qu'un repère. */
+.status {
+  align-self: flex-start;
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.status::before {
+  content: '';
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-right: 0.4rem;
+  border-radius: 50%;
+  background: var(--ok);
+  vertical-align: 0.05em;
+}
+
+.status--bientot-epuise::before {
+  background: var(--soon);
+}
+
+.status--epuise::before {
+  background: var(--out);
+}
+
+.status--sur-demande::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--ink-soft);
 }
 
 .product__more {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
+  align-self: flex-start;
+  gap: var(--space-2);
   min-height: var(--tap);
-  margin: calc(-1 * var(--space-2)) var(--space-3) var(--space-2);
-  font-weight: 700;
-  font-size: var(--text-s);
+  font: 700 1rem / 1 var(--sign);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 }
 
 .product__more::before {
   content: '';
-  width: 1rem;
-  height: 1rem;
-  background: currentColor;
-  mask: var(--plus) center / contain no-repeat;
-  transition: transform 0.25s var(--ease-out);
+  width: 0.8rem;
+  height: 0.8rem;
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
+  transition: transform 0.2s ease;
 }
 
 .product[open] .product__more::before {
   transform: rotate(45deg);
 }
 
-.product__body {
-  padding: 0 var(--space-3) var(--space-4);
-  font-size: var(--text-s);
+details > .product__summary:hover .product__more {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-.product__body > p {
-  margin-bottom: var(--space-3);
+/* Le produit vedette de la saison */
+.product--featured .product__name {
+  font-size: 1.85rem;
+}
+
+.product--featured .amount {
+  font-size: 3.25rem;
+}
+
+/* Fiche ouverte */
+.product__body {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 40rem;
+  padding: var(--space-2) 0 var(--space-2);
 }
 
 .product__origin {
-  color: var(--chocolate-soft);
+  font: italic 1.2rem / 1.3 var(--serif);
 }
 
 .formats {
   width: 100%;
   border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
 }
 
 .formats th,
 .formats td {
-  padding: var(--space-1) var(--space-1) var(--space-1) 0;
-  text-align: left;
-  vertical-align: top;
+  padding: var(--space-2) var(--space-1);
+  text-align: right;
   border-bottom: 1px solid var(--line);
 }
 
 .formats th {
-  font-weight: 700;
-  font-size: 0.8125rem;
-  color: var(--chocolate-soft);
+  font: 700 0.9375rem / 1.2 var(--sign);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: var(--frame);
 }
 
-.formats tr:last-child td {
-  border-bottom: 0;
+.formats th:first-child,
+.formats td:first-child {
+  text-align: left;
 }
 
-/* --- Statuts : chacun son mot, la couleur ne fait que confirmer --------------- */
+/* --- Rayon en liste (miel, confitures, bougies) ------------------------------- */
 
-.badge {
-  justify-self: start;
+.category--list .products {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+
+.category--list .product {
+  grid-column: auto;
+  border-bottom: 1px dashed var(--ink-soft);
+}
+
+.category--list .product__summary {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+  grid-template-areas:
+    'media name    price'
+    'media tagline kg'
+    'media status  more';
+  column-gap: var(--space-3);
+  align-items: start;
+  padding-block: var(--space-3);
+}
+
+.category--list .shelf,
+.category--list .shelf__label,
+.category--list .product__meta {
+  display: contents;
+}
+
+.category--list .product__media {
+  grid-area: media;
+  width: 4.5rem;
+  border: 1.5px solid var(--ink);
+}
+
+.category--list .product__media:has(.swatch) {
+  border: 0;
+  background: none;
+}
+
+.category--list .swatch {
+  width: 100%;
+}
+
+.category--list .product__placeholder {
+  font-size: 1rem;
+}
+
+.category--list .product__name {
+  grid-area: name;
+  font-size: 1.4rem;
+}
+
+.category--list .product__format {
+  display: none;
+}
+
+.category--list .product__tagline {
+  grid-area: tagline;
+  margin-top: 2px;
+}
+
+.category--list .status {
+  grid-area: status;
   margin-top: var(--space-1);
-  padding: 0.125rem var(--space-2);
-  border-radius: var(--pill);
-  font-weight: 700;
+}
+
+.category--list .shelf__price {
+  grid-area: price;
+  align-self: center;
+}
+
+.category--list .amount {
+  font-size: 1.75rem;
+}
+
+.category--list .shelf__kg {
+  grid-area: kg;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  text-align: right;
+}
+
+.category--list .product__more {
+  grid-area: more;
+  justify-self: end;
+  font-size: 0.9375rem;
+}
+
+.category--list .product__body {
+  padding: 0 0 var(--space-4) calc(4.5rem + var(--space-3));
+}
+
+/* --- Grille dégressive : l'ardoise du miel ------------------------------------- */
+
+.tiers {
+  padding: var(--space-3) var(--space-4);
+  background: var(--hex) var(--paper);
+  border: var(--frame);
+}
+
+.tiers__title {
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--ink);
+  font: 900 1.35rem / 1 var(--sign);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.tiers__list {
+  padding: 0;
+  list-style: none;
+}
+
+.tier {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+}
+
+.tier__qty {
+  display: block;
+  font: italic 1.35rem / 1.1 var(--serif);
+}
+
+.tier__per {
+  display: block;
   font-size: 0.875rem;
+  color: var(--ink-soft);
 }
 
-.badge--dispo {
-  background: #e3f1e8;
-  color: var(--fir-deep);
+.tier__dots {
+  flex: 1;
+  min-width: var(--space-3);
+  border-bottom: 2px dotted var(--ink-soft);
 }
 
-.badge--bientot-epuise {
+.tier__price {
+  white-space: nowrap;
+  font: 900 2rem / 1 var(--sign);
+}
+
+.tier--best {
+  margin: var(--space-1) calc(-1 * var(--space-2)) 0;
+  padding-inline: var(--space-2);
   background: var(--honey);
-  color: var(--chocolate);
 }
 
-.badge--epuise {
-  background: #ece6e2;
-  color: var(--chocolate-soft);
+.tier--best .tier__per {
+  color: var(--ink);
 }
 
-.badge--sur-demande {
-  box-shadow: inset 0 0 0 1.5px var(--chocolate-soft);
-  color: var(--chocolate-soft);
+.tier--best .tier__dots {
+  border-color: var(--ink);
 }
 
-.product--epuise .product__media img,
-.product--epuise .product__placeholder {
-  filter: grayscale(0.85);
-  opacity: 0.6;
-}
-
-/* --- Sur les marchés : où trouver les produits --------------------------------- */
-
-.markets {
-  padding: var(--space-6) var(--space-4) var(--space-7);
-  background: var(--white);
-}
+/* --- Sur les marchés : la liste et la carte ------------------------------------ */
 
 .markets__layout {
   display: grid;
   gap: var(--space-5);
-  margin-top: var(--space-5);
 }
 
 .markets__list {
@@ -764,41 +837,38 @@ article.product .product__summary {
   grid-template-columns: auto minmax(0, 1fr);
   gap: var(--space-3);
   align-items: start;
-  padding: var(--space-4);
-  background: var(--honey);
-  border-radius: var(--radius-m);
+  padding: var(--space-3) var(--space-4);
+  background: var(--white);
+  border: var(--frame);
 }
 
+/* Le numéro dans une alvéole d'encre, le même sur la liste et sur la carte. */
 .market__pin,
 .map-pin__dot {
   display: grid;
   place-items: center;
   width: 2.25rem;
   height: 2.25rem;
-  border-radius: 50%;
-  background: var(--chocolate);
+  background: var(--ink);
+  clip-path: var(--hexagon);
   color: var(--white);
-  font-weight: 800;
+  font: 900 1.25rem / 1 var(--sign);
 }
 
 .market__text {
   display: grid;
-  gap: 0.125rem;
+  gap: 2px;
 }
 
-.market__when {
-  font-weight: 700;
+.market__when,
+.market__place {
+  font: italic 1.125rem / 1.25 var(--serif);
+  color: var(--ink-soft);
 }
 
 .market__town {
-  font-weight: 800;
-  font-size: 2rem;
-  line-height: 1;
-  letter-spacing: -0.04em;
-}
-
-.market__place {
-  color: var(--chocolate-soft);
+  font: 900 2rem / 0.95 var(--sign);
+  text-transform: uppercase;
 }
 
 .market__link {
@@ -810,29 +880,24 @@ article.product .product__summary {
   text-underline-offset: 0.2em;
 }
 
-.market__link {
-  gap: var(--space-1);
-}
-
 .market__link::after {
-  content: '';
-  width: 0.875rem;
-  height: 0.875rem;
-  background: currentColor;
-  mask: var(--external) center / contain no-repeat;
+  content: ' \2197';
+  white-space: pre;
 }
 
 .markets__map {
   position: relative;
+  margin: 0;
 }
 
 .markets__map img {
+  display: block;
   width: 100%;
+  height: auto;
   aspect-ratio: 3 / 2;
   object-fit: cover;
-  border-radius: var(--radius-l);
-  background: var(--snow);
-  box-shadow: var(--shadow-card);
+  background: var(--white);
+  border: var(--frame);
 }
 
 /* Les repères sont placés par le script, en pourcentage de la carte. */
@@ -845,16 +910,13 @@ article.product .product__summary {
   pointer-events: none;
 }
 
-.map-pin__dot {
-  box-shadow: 0 0 0 3px var(--white), var(--shadow-sticker);
-}
-
 .map-pin__label {
-  padding: 0.125rem var(--space-2);
+  padding: 1px var(--space-2);
   background: var(--white);
-  border-radius: var(--pill);
-  font-weight: 800;
-  box-shadow: var(--shadow-sticker);
+  border: var(--frame);
+  font: 900 1rem / 1.2 var(--sign);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   white-space: nowrap;
 }
 
@@ -864,7 +926,7 @@ article.product .product__summary {
   transform: translate(calc(-100% + 1.125rem), -50%);
 }
 
-/* Ville repère : point plus petit, étiquette sans fond, pour ne pas concurrencer les marchés. */
+/* Ville repère : petit point, nom sans cadre, pour ne pas concurrencer les marchés. */
 .map-pin--landmark {
   transform: translate(-0.375rem, -50%);
 }
@@ -872,159 +934,304 @@ article.product .product__summary {
 .map-pin--landmark .map-pin__dot {
   width: 0.75rem;
   height: 0.75rem;
+  clip-path: none;
+  border-radius: 50%;
   box-shadow: 0 0 0 2px var(--white);
 }
 
 .map-pin--landmark .map-pin__label {
   background: rgb(255 255 255 / 0.85);
+  border: 0;
   font-weight: 700;
-  box-shadow: none;
 }
 
 .markets__credit {
   margin-top: var(--space-2);
   font-size: 0.8125rem;
-  color: var(--chocolate-soft);
+  color: var(--ink-soft);
   text-align: right;
 }
 
-.hero__markets {
-  display: flex;
-  align-items: center;
-  min-height: var(--tap);
-  margin-top: var(--space-2);
-  font-weight: 700;
-  text-underline-offset: 0.2em;
-}
-
-/* « Marchés » dans la barre : seulement quand il y a la place. */
-.topbar__wide {
-  display: none !important;
-}
-
-@media (min-width: 480px) {
-  .topbar__wide {
-    display: inline-flex !important;
-  }
-}
-
-/* --- Pied de page --------------------------------------------------------------- */
+/* --- Pied de page ------------------------------------------------------------- */
 
 .footer {
-  padding: var(--space-6) var(--space-4);
-  background: var(--chocolate);
-  color: var(--white);
+  padding: var(--space-5) var(--gutter-r) var(--space-6) var(--gutter);
   text-align: center;
+  border-top: 4px double var(--ink);
+  color: var(--ink-soft);
 }
 
-.footer__logo {
-  font-weight: 800;
-  font-size: 2rem;
-  letter-spacing: -0.04em;
-  color: var(--honey);
+.footer__name {
+  font: 900 2rem / 1 var(--sign);
+  text-transform: uppercase;
+  color: var(--ink);
 }
 
-/* --- Écrans plus larges ------------------------------------------------------- */
+/* --- Écrans plus larges -------------------------------------------------------- */
 
-@media (min-width: 768px) {
-  .topbar {
-    padding: 0 var(--space-6);
+@media (hover: hover) {
+  details > .product__summary:hover .shelf {
+    background: var(--honey-pale);
   }
 
-  .topbar__nav {
-    gap: var(--space-3);
+  details > .product__summary:hover .product__media img {
+    opacity: 0.92;
   }
 
-  .topbar__nav a {
-    padding: 0 var(--space-3);
-    font-size: var(--text-m);
+  .category--list details > .product__summary:hover {
+    background: rgb(30 59 44 / 0.04);
+  }
+}
+
+@media (min-width: 600px) {
+  .products {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .category--list .products {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-6);
+  }
+
+  .group__banner img {
+    aspect-ratio: 3 / 1;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 899px) {
+  .product--featured:not([open]) {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+}
+
+/* Dès 900 px : une barre de rayons compacte, l'offre de saison sur un seul écran,
+   et pour chaque rayon une colonne d'étiquette à gauche, ses produits à droite. */
+@media (min-width: 900px) {
+  :root {
+    --nav-h: 3.25rem;
+  }
+
+  /* Enseigne sur une ligne : le nom à gauche, la phrase d'accroche à droite. */
+  .sign {
+    padding-block: var(--space-4) var(--space-3);
+  }
+
+  .sign__name,
+  .sign__baseline {
+    max-width: var(--content);
+  }
+
+  .sign__name {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-5);
+    padding: var(--space-2) 0 var(--space-1);
+    font-size: 3.5rem;
+    text-align: left;
+  }
+
+  .sign__baseline {
+    margin-top: var(--space-2);
+    text-align: left;
+    font-size: 1.15rem;
+  }
+
+  /* Barre des rayons : pictogramme et nom sur une ligne, le rayon en cours souligné. */
+  .aisles {
+    display: flex;
+    align-items: stretch;
+    padding-inline: max(var(--gutter), (100% - var(--content)) / 2);
+  }
+
+  .aisles a {
+    grid-auto-flow: column;
+    gap: var(--space-2);
+    padding-inline: var(--space-4);
+    font-size: 1.05rem;
+  }
+
+  .aisles a + a {
+    border-left: 0;
+  }
+
+  .aisles__home {
+    display: flex !important;
+    align-items: center;
+    margin-right: auto;
+    padding-left: 0 !important;
+    font-size: 1.35rem !important;
+    font-weight: 900 !important;
+    visibility: hidden;
+  }
+
+  .is-scrolled .aisles__home {
+    visibility: visible;
   }
 
   .category {
-    padding: var(--space-7) var(--space-6);
+    padding-block: var(--space-6) var(--space-7);
   }
 
-  .category--seasonal {
-    padding-top: var(--space-5);
-  }
-
-  /* La saison : le titre énorme à gauche, le produit en vedette à droite, qui mord dessus. */
-  .category--seasonal .category__inner {
+  .category__inner {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+    grid-template-columns: var(--aside) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
     column-gap: var(--space-6);
     align-items: start;
   }
 
-  .category--seasonal .category__header {
-    align-self: center;
+  .category__header,
+  .category__tiers {
+    grid-column: 1;
   }
 
-  .category--seasonal .category__products {
-    grid-column: 1 / -1;
+  .category__products {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin-top: 0;
   }
 
-  .hero__figure img {
-    aspect-ratio: 5 / 4;
+  .category__tiers {
+    position: sticky;
+    top: calc(var(--nav-h) + var(--space-5));
   }
 
-  .sticker--hero {
-    right: calc(-1 * var(--space-4));
-    width: 8rem;
-    height: 8rem;
+  /* Une fiche ouverte reste à sa place et s'allonge, sans agrandir la photo ;
+     le produit vedette redevient une carte comme les autres. */
+  .product[open],
+  .product--featured {
+    grid-column: auto;
   }
 
-  .sticker--hero b {
-    font-size: 1.875rem;
+  .product--featured .product__name {
+    font-size: 1.3rem;
   }
 
-  .tiers__list {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    max-width: 52rem;
+  .product--featured .amount {
+    font-size: 2rem;
   }
 
-  .category__products,
-  .group__products {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-4);
-  }
-
-  .markets {
-    padding: var(--space-7) var(--space-6);
-  }
-
-  .markets__layout {
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    align-items: start;
-  }
-
-  /* La photo de sous-section reste une image, pas un bandeau étiré : elle vient de photos de téléphone. */
-  .group__banner {
-    max-width: 36rem;
-  }
-}
-
-@media (min-width: 1100px) {
-  .category__products,
-  .group__products {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-}
-
-/* --- Très petits écrans (360 px) : les quatre rayons tiennent dans la barre --- */
-
-@media (max-width: 400px) {
-  .topbar {
-    padding: 0 var(--space-3);
-  }
-
-  .topbar__logo {
+  .product__body {
     font-size: 0.9375rem;
   }
 
-  .topbar__nav a {
-    padding: 0 0.25rem;
+  .formats th,
+  .formats td {
+    padding-inline: 2px;
+  }
+
+  /* Les marchés : la liste à gauche de la carte, dans la colonne des produits. */
+  .markets__layout {
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+    align-items: start;
+  }
+
+  /* Affichette de saison en bandeau : le titre à gauche, la date à droite. */
+  .category--seasonal {
+    padding-top: var(--space-5);
+  }
+
+  .category--seasonal .category__inner {
+    display: block;
+  }
+
+  .category--seasonal .category__header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    align-items: center;
+    column-gap: var(--space-6);
+    padding: var(--space-5) var(--space-6);
+    text-align: left;
+  }
+
+  .category--seasonal .category__title {
+    grid-row: 1 / span 3;
+    justify-content: flex-start;
+    font-size: clamp(4rem, 6.5vw, 5.5rem);
+    white-space: nowrap;
+  }
+
+  .category--seasonal .category__subtitle,
+  .category--seasonal .category__date,
+  .category--seasonal .category__intro {
+    grid-column: 2;
+    justify-self: start;
+    margin-top: 0;
+  }
+
+  .category--seasonal .category__date {
+    margin-top: var(--space-3);
+  }
+
+  /* Les sous-sections côte à côte, chacune aussi large que ses produits. */
+  .category__products--grouped {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-6) var(--space-5);
+    margin-top: var(--space-6);
+  }
+
+  .group {
+    flex: var(--cols, 1) 1 calc(var(--cols, 1) * 12rem);
+    min-width: 0;
+    max-width: calc(var(--cols, 1) * 20rem);
+  }
+
+  .group .products {
+    grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .group__intro {
+    font-size: 1.1rem;
+  }
+
+  /* La photo d'ambiance d'une sous-section passe en vignette à côté de son titre. */
+  .group__head:has(.group__banner) {
+    grid-template-columns: minmax(0, 1fr) 3.5rem;
+    column-gap: var(--space-3);
+  }
+
+  .group__head:has(.group__banner) .group__title {
+    grid-column: 1 / -1;
+  }
+
+  .group__banner {
+    grid-column: 2;
+    grid-row: 2;
+    margin: 0;
+    border-width: 1.5px;
+  }
+
+  .group__banner img {
+    aspect-ratio: 1 / 1;
+  }
+
+  /* Listes : vignettes plus grandes. */
+  .category--list .products {
+    column-gap: var(--space-6);
+  }
+
+  .category--list .product__summary {
+    grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+  }
+
+  .category--list .product__media {
+    width: 5.5rem;
+  }
+
+  .category--list .product__body {
+    padding-left: calc(5.5rem + var(--space-3));
+  }
+}
+
+@media (min-width: 1200px) {
+  .category:not(.category--list):not(.category--seasonal) .products {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 

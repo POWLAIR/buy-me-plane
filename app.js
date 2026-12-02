@@ -188,33 +188,85 @@ function make(tag, className, text) {
   return element;
 }
 
-// Le prix d'un produit, comme une pastille collée sur sa photo.
-function priceSticker(product, unitPrice) {
-  if (product.status === 'epuise') return make('span', 'sticker sticker--out', 'Épuisé');
-  const prices = (product.formats ?? []).map((f) => formatPrice(f, unitPrice)).filter(isNumber);
-  if (product.status === 'sur-demande' || !prices.length) {
-    return make('span', 'sticker sticker--ask', 'Prix sur demande');
+// Pictogrammes des rayons (choisis par le champ icon de la catégorie), tracés au trait.
+const ICONS = {
+  coffret:
+    '<path d="M4 10h16v10H4z"/><path d="M3 7h18v3H3z"/><path d="M12 7v13"/><path d="M12 7c-1.5-3.5-6-3.5-4.5-.5M12 7c1.5-3.5 6-3.5 4.5-.5"/>',
+  miel: '<path d="M8 3h8v3H8z"/><path d="M6.5 6h11A1.5 1.5 0 0 1 19 7.5V19a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7.5A1.5 1.5 0 0 1 6.5 6z"/><path d="M12 11l2.6 1.5v3L12 17l-2.6-1.5v-3z"/>',
+  confiture:
+    '<path d="M6 10h12v9a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M4.5 10 6 5.5h12l1.5 4.5"/><path d="m8 7.5 1 1.5 1-1.5 1 1.5 1-1.5 1 1.5 1-1.5 1 1.5"/>',
+  bougie: '<path d="M9 11h6v10H9z"/><path d="M12 11V9"/><path d="M12 3c2.2 2 2.2 4.4 0 6-2.2-1.6-2.2-4 0-6z"/>',
+  marche:
+    '<path d="M3 9l1.5-5h15L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v9h14v-9"/><path d="M10 21v-5h4v5"/>',
+};
+const LAYOUTS = ['cards', 'list'];
+const COLOR_PATTERN = /^#[0-9a-f]{6}$/i;
+
+function icon(name) {
+  const span = make('span', 'icon');
+  span.setAttribute('aria-hidden', 'true');
+  span.innerHTML = `<svg viewBox="0 0 24 24">${ICONS[name]}</svg>`;
+  return span;
+}
+
+// Un montant façon étiquette de rayon : les euros en gros, les centimes en petit.
+// Le lecteur d'écran lit le montant entier.
+function amount(value, prefix) {
+  const wrap = make('span', 'amount');
+  const text = money.format(value);
+  wrap.append(make('span', 'visually-hidden', prefix ? `${prefix} ${text}` : text));
+  const visual = make('span');
+  visual.setAttribute('aria-hidden', 'true');
+  if (prefix) visual.append(make('small', 'amount__from', prefix));
+  const [units, cents] = text.split(',');
+  visual.append(make('b', '', units));
+  if (cents !== undefined) visual.append(make('span', 'amount__cents', `,${cents}`));
+  wrap.append(visual);
+  return wrap;
+}
+
+// Le prix affiché sur l'étiquette, le format qui va avec et son prix au kilo.
+function shelfPrice(product, unitPrice) {
+  const formats = product.formats ?? [];
+  const priced = formats
+    .map((format) => ({ format, price: formatPrice(format, unitPrice) }))
+    .filter(({ price }) => isNumber(price));
+  if (product.status === 'epuise') return { price: null, format: null, kg: null };
+  if (product.status === 'sur-demande' || !priced.length) {
+    return { price: make('span', 'shelf__ask', 'Prix sur demande'), format: null, kg: null };
   }
-  const sticker = make('span', 'sticker sticker--price');
-  const several = product.formats.length > 1 || unitPrice !== null;
-  if (several) sticker.append(make('small', '', 'dès'));
-  sticker.append(make('b', '', money.format(Math.min(...prices))));
-  return sticker;
+  const cheapest = priced.reduce((a, b) => (b.price < a.price ? b : a));
+  const several = formats.length > 1 || unitPrice !== null;
+  const weights = formats.map((f) => f.weightG).filter(isNumber);
+  const format =
+    formats.length > 1
+      ? weights.length > 1
+        ? weights.map((w) => `${grams.format(w)}\u00a0g`).join(' ou ')
+        : null
+      : [isNumber(cheapest.format.weightG) ? `${grams.format(cheapest.format.weightG)}\u00a0g` : null, cheapest.format.label]
+          .filter(isText)
+          .join(' · ');
+  const kg = isNumber(cheapest.format.weightG)
+    ? `soit ${money.format(pricePerKg(cheapest.price, cheapest.format.weightG))} le kg`
+    : null;
+  return { price: amount(cheapest.price, several ? 'dès' : ''), format, kg };
 }
 
 function renderTiers(category) {
   const unit = isText(category.unit) ? category.unit.trim() : 'unité';
   const wrap = make('div', 'tiers');
-  wrap.append(make('h3', 'tiers__title', `Plus on prend de ${plural(unit, 2)}, moins c'est cher`));
+  wrap.append(make('h3', 'tiers__title', `Le prix au ${unit}`));
   const list = make('ul', 'tiers__list');
   for (const tier of category.priceTiers) {
     const total = tier.qty + (tier.bonusQty ?? 0);
     const item = make('li', 'tier');
-    item.append(make('span', 'tier__qty', `${tier.qty} ${plural(unit, tier.qty)}`));
-    if (isText(tier.note)) item.append(make('span', 'tier__note', tier.note));
-    item.append(make('span', 'tier__price', money.format(tier.price)));
-    const per = roundCents(tier.price / total);
-    item.append(make('span', 'tier__per', `soit ${money.format(per)} le ${unit}`));
+    const label = make('span', 'tier__label');
+    const qty = `${tier.qty} ${plural(unit, tier.qty)}`;
+    label.append(make('span', 'tier__qty', isText(tier.note) ? `${qty} ${tier.note}` : qty));
+    label.append(make('span', 'tier__per', `${money.format(roundCents(tier.price / total))} le ${unit}`));
+    const dots = make('span', 'tier__dots');
+    dots.setAttribute('aria-hidden', 'true');
+    item.append(label, dots, make('span', 'tier__price', money.format(tier.price)));
     if (total !== tier.qty) item.classList.add('tier--best');
     list.append(item);
   }
@@ -236,32 +288,40 @@ function photoElement(photo, alt, eager, sizes) {
   return img;
 }
 
-function renderMedia(product, eager) {
+function renderMedia(product, eager, layout) {
   const photo = product.photos?.[0];
-  if (!photo) {
-    // Sans photo, le nom du produit occupe la vignette, en grand.
-    const tile = make('span', 'product__placeholder', product.name);
-    tile.setAttribute('aria-hidden', 'true');
-    return tile;
+  if (photo) {
+    const alt = isText(product.tagline) ? `${product.name}, ${product.tagline}` : product.name;
+    const sizes = layout === 'list' ? '4.5rem' : '(min-width: 900px) 16rem, (min-width: 600px) 33vw, 50vw';
+    return photoElement(photo, alt, eager, sizes);
   }
-  const alt = isText(product.tagline) ? `${product.name}, ${product.tagline}` : product.name;
-  return photoElement(photo, alt, eager, '(min-width: 768px) 18rem, 50vw');
+  // Sans photo : une pastille de la couleur du produit (un miel, une confiture),
+  // ou, sur une carte, le nom écrit en grand.
+  if (COLOR_PATTERN.test(product.color ?? '') || layout === 'list') {
+    const swatch = make('span', 'swatch');
+    if (COLOR_PATTERN.test(product.color ?? '')) swatch.style.setProperty('--swatch', product.color);
+    swatch.setAttribute('aria-hidden', 'true');
+    return swatch;
+  }
+  const tile = make('span', 'product__placeholder', product.name);
+  tile.setAttribute('aria-hidden', 'true');
+  return tile;
 }
 
 function renderFormats(table, product, unitPrice) {
   if (product.status === 'sur-demande' || !product.formats) return false;
-  // Sans poids, le tableau n'apprendrait rien de plus que la pastille de prix.
+  // Sans poids, le tableau n'apprendrait rien de plus que l'étiquette de prix.
   if (!product.formats.some((format) => isNumber(format.weightG))) return false;
   const body = table.tBodies[0];
   for (const format of product.formats) {
     const price = formatPrice(format, unitPrice);
     const hasPrice = isNumber(price);
     const row = body.insertRow();
-    const parts = [isNumber(format.weightG) ? `${grams.format(format.weightG)} g` : null, format.label].filter(isText);
+    const parts = [isNumber(format.weightG) ? `${grams.format(format.weightG)}\u00a0g` : null, format.label].filter(isText);
     row.insertCell().textContent = parts.join(' · ') || '—';
     row.insertCell().textContent = hasPrice ? money.format(price) : 'Sur demande';
     row.insertCell().textContent =
-      hasPrice && isNumber(format.weightG) ? `${money.format(pricePerKg(price, format.weightG))}/kg` : '—';
+      hasPrice && isNumber(format.weightG) ? money.format(pricePerKg(price, format.weightG)) : '—';
   }
   table.hidden = false;
   return true;
@@ -278,19 +338,25 @@ function flattenCard(card) {
   return flat;
 }
 
-function renderProduct(product, category, unitPrice, eager) {
+function renderProduct(product, unitPrice, eager, layout) {
   const card = cloneTemplate('tpl-product');
   card.id = product.id;
   card.classList.add(`product--${product.status}`);
-  const media = card.querySelector('.product__media');
-  media.append(renderMedia(product, eager), priceSticker(product, unitPrice));
+  card.querySelector('.product__media').append(renderMedia(product, eager, layout));
   card.querySelector('.product__name').textContent = product.name;
 
-  const badge = card.querySelector('.badge');
-  badge.textContent = STATUS_LABELS[product.status];
-  badge.classList.add(`badge--${product.status}`);
+  const shelf = shelfPrice(product, unitPrice);
+  const price = card.querySelector('.shelf__price');
+  if (shelf.price) price.append(shelf.price);
+  else price.hidden = true;
+  setText(card.querySelector('.product__format'), shelf.format);
+  setText(card.querySelector('.shelf__kg'), shelf.kg);
 
+  const status = card.querySelector('.status');
+  status.textContent = STATUS_LABELS[product.status];
+  status.classList.add(`status--${product.status}`);
   setText(card.querySelector('.product__tagline'), product.tagline);
+
   setText(card.querySelector('.product__description'), product.description);
   setText(card.querySelector('.product__origin'), product.origin);
   const hasFormats = renderFormats(card.querySelector('.product__formats'), product, unitPrice);
@@ -304,62 +370,49 @@ function renderProduct(product, category, unitPrice, eager) {
   return card;
 }
 
-// La saison s'ouvre sur son premier produit en grand, prix et date collés dessus.
-function renderHero(section, category, products, unitPrice) {
-  const featured = products.find((p) => p.photos?.length && p.status !== 'epuise');
-  const hero = section.querySelector('.hero');
-  const figure = hero.querySelector('.hero__figure');
-  if (featured) {
-    const alt = isText(featured.tagline) ? `${featured.name}, ${featured.tagline}` : featured.name;
-    figure.append(photoElement(featured.photos[0], alt, true, '(min-width: 768px) 34rem, 92vw'));
-    const price = priceSticker(featured, unitPrice);
-    price.classList.add('sticker--hero', 'slap');
-    figure.append(price);
-    const caption = make('figcaption', 'hero__caption', featured.name);
-    figure.append(caption);
-  } else {
-    figure.remove();
-  }
-  const date = make('span', 'sticker sticker--date slap', category.seasonal.label);
-  hero.prepend(date);
-  const cta = hero.querySelector('.hero__cta');
-  cta.href = `#${category.id}-produits`;
-  cta.textContent = "Voir toute l'offre";
-  hero.hidden = false;
-}
-
 function renderCategory(category, products, groups, imageBudget) {
   const section = cloneTemplate('tpl-category');
+  const layout = category.layout ?? 'cards';
   section.id = category.id;
-  section.classList.add(`category--${category.id}`);
+  section.classList.add(`category--${category.id}`, `category--${layout}`);
   const titleId = `${category.id}-titre`;
   section.setAttribute('aria-labelledby', titleId);
   const title = section.querySelector('.category__title');
   title.id = titleId;
-  title.textContent = category.name;
+  if (category.icon) title.prepend(icon(category.icon));
+  title.querySelector('.category__name').textContent = category.name;
   setText(section.querySelector('.category__intro'), category.intro);
 
   const unitPrice = tierUnitPrice(category.priceTiers);
   if (category.seasonal) {
-    // Le titre de l'offre (« Édition Noël ») devient le titre ; le nom de la catégorie passe dessous.
+    // L'offre de saison s'ouvre comme une affichette : son titre (« Édition Noël »),
+    // le nom de la catégorie dessous, puis la date limite.
     section.classList.add('category--seasonal');
     if (isText(category.seasonal.title)) {
-      title.textContent = category.seasonal.title;
+      title.querySelector('.category__name').textContent = category.seasonal.title;
       setText(section.querySelector('.category__subtitle'), category.name);
     }
-    renderHero(section, category, products, unitPrice);
+    setText(section.querySelector('.category__date'), category.seasonal.label);
   }
 
   if (category.priceTiers) {
+    section.classList.add('category--tiers');
     const tiers = section.querySelector('.category__tiers');
     tiers.append(renderTiers(category));
     tiers.hidden = false;
   }
 
+  // Dans une offre de saison, le premier produit avec photo passe en grand.
+  const featured = category.seasonal && layout === 'cards' ? products.find((p) => p.photos?.length && p.status !== 'epuise') : null;
   const list = section.querySelector('.category__products');
   list.id = `${category.id}-produits`;
-  const card = (product) => renderProduct(product, category, unitPrice, imageBudget.count-- > 0);
+  const card = (product) => {
+    const element = renderProduct(product, unitPrice, imageBudget.count-- > 0, layout);
+    if (product === featured) element.classList.add('product--featured');
+    return element;
+  };
   if (!groups.length) {
+    list.classList.add('products');
     list.append(...products.map(card));
     return section;
   }
@@ -374,7 +427,7 @@ function renderCategory(category, products, groups, imageBudget) {
   }
   const loose = products.filter((p) => !known.has(p.group));
   if (loose.length) {
-    const grid = make('div', 'group__products');
+    const grid = make('div', 'products');
     grid.append(...loose.map(card));
     list.append(grid);
   }
@@ -386,18 +439,21 @@ function renderGroup(group, cards) {
   block.id = group.id;
   const titleId = `${group.id}-titre`;
   block.setAttribute('aria-labelledby', titleId);
+  const head = make('div', 'group__head');
   const title = make('h3', 'group__title', group.name);
   title.id = titleId;
-  block.append(title);
-  if (isText(group.intro)) block.append(make('p', 'group__intro', group.intro));
+  head.append(title);
+  if (isText(group.intro)) head.append(make('p', 'group__intro', group.intro));
   if (isText(group.photo)) {
     const banner = make('figure', 'group__banner');
-    banner.append(photoElement(group.photo, group.name, false, '(min-width: 768px) 72rem, 92vw'));
-    block.append(banner);
+    banner.append(photoElement(group.photo, group.name, false, '(min-width: 900px) 16rem, 92vw'));
+    head.append(banner);
   }
-  const grid = make('div', 'group__products');
+  const grid = make('div', 'products');
   grid.append(...cards);
-  block.append(grid);
+  block.append(head, grid);
+  // Sur grand écran, les sous-sections se rangent côte à côte, chacune selon son nombre de produits.
+  block.style.setProperty('--cols', Math.min(cards.length, 4));
   return block;
 }
 
@@ -447,16 +503,19 @@ function renderMarkets(markets) {
   });
   if (!places.length) return null;
 
-  const section = make('section', 'markets');
+  const section = make('section', 'category markets');
   section.id = 'marches';
   section.setAttribute('aria-labelledby', 'marches-titre');
   const inner = make('div', 'category__inner');
-  const title = make('h2', 'category__title', 'Sur les marchés');
+  const header = make('header', 'category__header');
+  const title = make('h2', 'category__title');
   title.id = 'marches-titre';
-  inner.append(title);
-  if (isText(markets.intro)) inner.append(make('p', 'category__intro', markets.intro));
+  title.append(icon('marche'), make('span', 'category__name', 'Sur les marchés'));
+  header.append(title);
+  if (isText(markets.intro)) header.append(make('p', 'category__intro', markets.intro));
+  inner.append(header);
 
-  const layout = make('div', 'markets__layout');
+  const layout = make('div', 'category__products markets__layout');
   const list = make('ol', 'markets__list');
   places.forEach((place, i) => {
     const item = make('li', 'market');
@@ -478,7 +537,7 @@ function renderMarkets(markets) {
 
   if (validMap(markets.map)) {
     const figure = make('figure', 'markets__map');
-    const img = photoElement(markets.map.image, `Carte de ${places.map((p) => p.town).join(' et ')}`, false, '(min-width: 768px) 40rem, 92vw');
+    const img = photoElement(markets.map.image, `Carte de ${places.map((p) => p.town).join(' et ')}`, false, '(min-width: 900px) 32rem, 92vw');
     img.width = 1200;
     img.height = 800;
     figure.append(img);
@@ -521,13 +580,44 @@ function renderMarkets(markets) {
   return section;
 }
 
-function renderNav(prepared) {
+// entries : [{ id, label, icon }], dans l'ordre de la page.
+function renderNav(entries) {
   const nav = document.getElementById('nav');
-  for (const { category } of prepared) {
-    const link = make('a', '', category.short ?? category.name);
-    link.href = `#${category.id}`;
+  const links = entries.map((entry) => {
+    const link = make('a');
+    link.href = `#${entry.id}`;
+    if (entry.icon) link.append(icon(entry.icon));
+    link.append(make('span', '', entry.label));
     nav.append(link);
+    return link;
+  });
+  watchScroll(entries, links);
+}
+
+// La barre des rayons indique le rayon en cours de lecture et, une fois l'enseigne
+// sortie de l'écran, rappelle le nom du site.
+function watchScroll(entries, links) {
+  if (!('IntersectionObserver' in window)) return;
+  const byId = new Map(entries.map((entry, i) => [entry.id, links[i]]));
+  const current = new IntersectionObserver(
+    (observed) => {
+      for (const entry of observed) {
+        if (!entry.isIntersecting) continue;
+        for (const link of links) link.removeAttribute('aria-current');
+        byId.get(entry.target.id)?.setAttribute('aria-current', 'true');
+      }
+    },
+    { rootMargin: '-35% 0px -60% 0px' },
+  );
+  for (const { id } of entries) {
+    const section = document.getElementById(id);
+    if (section) current.observe(section);
   }
+  const sign = document.querySelector('.sign');
+  if (!sign) return;
+  new IntersectionObserver(([entry]) => {
+    document.documentElement.classList.toggle('is-scrolled', !entry.isIntersecting);
+  }).observe(sign);
 }
 
 function prepareCategories(data, today) {
@@ -538,6 +628,15 @@ function prepareCategories(data, today) {
     if (problems.length) return warn(`categories[${i}]`, problems);
     seenIds.add(category.id);
     if (!isShownToday(category, today)) return;
+    // Un pictogramme ou une mise en page inconnus ne doivent pas masquer tout un rayon.
+    if (category.icon !== undefined && !has(ICONS, category.icon)) {
+      warn(`${category.id}.icon`, [`« ${category.icon} » inconnu`]);
+      delete category.icon;
+    }
+    if (category.layout !== undefined && !LAYOUTS.includes(category.layout)) {
+      warn(`${category.id}.layout`, [`« ${category.layout} » inconnu`]);
+      delete category.layout;
+    }
 
     const groups = validGroups(category, seenIds);
     const hasTiers = category.priceTiers !== undefined;
@@ -548,6 +647,10 @@ function prepareCategories(data, today) {
         return false;
       }
       seenIds.add(product.id);
+      if (product.color !== undefined && !COLOR_PATTERN.test(product.color)) {
+        warn(`${product.id}.color`, ['doit être au format #rrggbb']);
+        delete product.color;
+      }
       return true;
     });
     // Les épuisés restent visibles, en fin de catégorie (tri stable).
@@ -597,24 +700,19 @@ async function main() {
   for (const { category, products, groups } of prepared) {
     (category.seasonal ? seasonal : permanent).append(renderCategory(category, products, groups, imageBudget));
   }
-  renderNav(prepared);
   if (!prepared.length) showStatus('Aucun produit pour le moment.');
 
+  const navEntries = prepared.map(({ category }) => ({
+    id: category.id,
+    label: category.short ?? category.name,
+    icon: category.icon,
+  }));
   const markets = renderMarkets(data.markets);
   if (markets) {
     permanent.append(markets);
-    // Un lien vers les marchés dans la barre (écrans larges) et sous le bouton du haut de page.
-    const navLink = make('a', 'topbar__wide', 'Marchés');
-    navLink.href = '#marches';
-    document.getElementById('nav').append(navLink);
-    const hero = document.querySelector('.hero:not([hidden])');
-    if (hero) {
-      const heroLink = make('a', 'hero__markets');
-      heroLink.textContent = `Ou sur les marchés : ${[...markets.querySelectorAll('.market__town')].map((t) => t.textContent).join(', ')}`;
-      heroLink.href = '#marches';
-      hero.append(heroLink);
-    }
+    navEntries.push({ id: markets.id, label: 'Marchés', icon: 'marche' });
   }
+  renderNav(navEntries);
 
   openFromHash();
   window.addEventListener('hashchange', openFromHash);

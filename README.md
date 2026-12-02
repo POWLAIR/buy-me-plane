@@ -52,6 +52,12 @@ Un rayon peut être découpé en sous-sections, comme l'offre de Noël (Coffrets
 
 Un produit sans `group` (ou avec un `group` inconnu) s'affiche à la fin du rayon, sans sous-titre.
 
+### Présentation d'un rayon
+
+- `"icon"` : le pictogramme du rayon dans la barre de navigation et devant son titre, parmi `coffret`, `miel`, `confiture` et `bougie`. Facultatif.
+- `"layout": "list"` : le rayon s'affiche en liste compacte, avec de petites vignettes (pratique pour les 22 bougies ou un rayon sans photos). Sans ce champ, il s'affiche en grille de cartes avec de grandes photos.
+- `"color": "#e2a83a"` sur un produit sans photo : sa vignette devient une alvéole de cette couleur, par exemple la teinte d'un miel ou d'une confiture.
+
 ### Offre de saison
 
 Une catégorie avec un bloc `seasonal` s'affiche en tête de page jusqu'à `until` inclus (heure de Paris), puis disparaît seule :
@@ -74,7 +80,7 @@ La carte (`img/carte-marches.webp`) est une image fixe tirée d'OpenStreetMap, a
 
 - Format carré, recadré sur le produit, en WebP.
 - Deux fichiers par photo, nommés d'après l'`id` du produit : `img/miel-acacia.webp` (1200 px de côté, moins de 150 Ko) et `img/miel-acacia-600.webp` (600 px).
-- Dans le JSON : `"photos": ["img/miel-acacia.webp"]`. Sans photo, la carte affiche un visuel de remplacement.
+- Dans le JSON : `"photos": ["img/miel-acacia.webp"]`. Sans photo, la vignette montre l'alvéole de couleur du produit (`color`) ou, à défaut, son nom en grand.
 - Image d'aperçu Slack : `img/og-cover.jpg`, 1200 × 630 px, en JPEG.
 
 ## Voir le site en local

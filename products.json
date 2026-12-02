@@ -5,6 +5,7 @@
       "id": "chocolats-noel",
       "name": "Coffrets, chocolats et foie gras",
       "short": "Noël",
+      "icon": "coffret",
       "seasonal": {
         "until": "2026-12-11",
         "title": "Édition Noël",
@@ -120,6 +121,8 @@
       "id": "miel",
       "name": "Miel",
       "short": "Miel",
+      "icon": "miel",
+      "layout": "list",
       "intro": "Variétés mélangeables : la grille s'applique au nombre total de pots.",
       "unit": "pot",
       "priceTiers": [
@@ -153,7 +156,8 @@
               "weightG": 500
             }
           ],
-          "origin": "Récolté au Rucher de Rimons par Bruno et Odile Claverie, apiculteurs récoltants."
+          "origin": "Récolté au Rucher de Rimons par Bruno et Odile Claverie, apiculteurs récoltants.",
+          "color": "#f3d67a"
         },
         {
           "id": "miel-fleurs",
@@ -165,7 +169,8 @@
               "weightG": 500
             }
           ],
-          "origin": "Récolté au Rucher de Rimons par Bruno et Odile Claverie, apiculteurs récoltants."
+          "origin": "Récolté au Rucher de Rimons par Bruno et Odile Claverie, apiculteurs récoltants.",
+          "color": "#e2a83a"
         },
         {
           "id": "miel-foret",
@@ -177,7 +182,8 @@
               "weightG": 500
             }
           ],
-          "origin": "Récolté au Rucher de Rimons par Bruno et Odile Claverie, apiculteurs récoltants."
+          "origin": "Récolté au Rucher de Rimons par Bruno et Odile Claverie, apiculteurs récoltants.",
+          "color": "#7a3f14"
         }
       ]
     },
@@ -185,19 +191,23 @@
       "id": "confitures",
       "name": "Confitures",
       "short": "Confitures",
+      "icon": "confiture",
+      "layout": "list",
       "intro": "Cuites au chaudron.",
       "products": [
         {
           "id": "confiture-fraise",
           "name": "Fraise",
           "status": "sur-demande",
-          "tagline": "Confiture cuite au chaudron"
+          "tagline": "Confiture cuite au chaudron",
+          "color": "#b5172b"
         },
         {
           "id": "confiture-abricot",
           "name": "Abricot",
           "status": "sur-demande",
-          "tagline": "Confiture cuite au chaudron"
+          "tagline": "Confiture cuite au chaudron",
+          "color": "#e98a1e"
         }
       ]
     },
@@ -205,6 +215,8 @@
       "id": "bougies",
       "name": "Bougies à la cire d'abeille",
       "short": "Bougies",
+      "icon": "bougie",
+      "layout": "list",
       "products": [
         {
           "id": "bougie-lys",
