@@ -122,7 +122,6 @@
       "id": "miel",
       "name": "Miel",
       "short": "Miel",
-      "layout": "list",
       "intro": "Variétés mélangeables : la grille s'applique au nombre total de pots.",
       "unit": "pot",
       "priceTiers": [

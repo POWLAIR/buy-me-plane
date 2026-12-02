@@ -77,14 +77,89 @@
       </section>
     </template>
 
+    <!-- Panier : il ne vend rien, il prépare un message à copier et à m'envoyer. -->
+    <button class="cart-button" id="cart-button" type="button" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z" /><path d="M9 10V6a3 3 0 0 1 6 0v4" /></svg>
+      <span class="cart-button__label">Panier</span>
+      <span class="cart-button__count"></span>
+      <span class="cart-button__total"></span>
+    </button>
+    <p class="visually-hidden" id="cart-live" role="status"></p>
+
+    <dialog class="drawer" id="product-drawer" aria-labelledby="sheet-name">
+      <div class="drawer__panel">
+        <div class="drawer__grab" aria-hidden="true"></div>
+        <div class="drawer__bar">
+          <button class="drawer__close" type="button" aria-label="Fermer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <div class="drawer__body">
+          <div class="sheet__media"></div>
+          <div class="sheet__head">
+            <p class="sheet__kicker" hidden></p>
+            <h2 class="sheet__name" id="sheet-name"></h2>
+            <p class="sheet__line">
+              <span class="sheet__price"></span>
+              <span class="status"></span>
+            </p>
+          </div>
+          <p class="sheet__lead" hidden></p>
+          <p class="sheet__description" hidden></p>
+          <p class="sheet__origin" hidden></p>
+          <div class="sheet__tiers" hidden></div>
+          <fieldset class="sheet__formats" hidden>
+            <legend class="sheet__label">Format</legend>
+            <div class="formats"></div>
+          </fieldset>
+          <p class="date sheet__date" hidden></p>
+        </div>
+        <div class="drawer__foot">
+          <div class="stepper" role="group" aria-label="Quantité">
+            <button class="stepper__button" type="button" data-step="-1" aria-label="Un de moins">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
+            </button>
+            <output class="stepper__value" aria-live="polite">1</output>
+            <button class="stepper__button" type="button" data-step="1" aria-label="Un de plus">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            </button>
+          </div>
+          <button class="button button--primary sheet__add" type="button">Ajouter au panier</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog class="drawer" id="cart-drawer" aria-labelledby="cart-title">
+      <div class="drawer__panel">
+        <div class="drawer__grab" aria-hidden="true"></div>
+        <div class="drawer__bar">
+          <h2 class="drawer__title" id="cart-title">Votre panier</h2>
+          <button class="drawer__close" type="button" aria-label="Fermer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <div class="drawer__body cart">
+          <p class="cart__empty">Votre panier est vide. Ouvrez un produit pour l'ajouter.</p>
+          <div class="cart__groups"></div>
+          <p class="cart__total" hidden></p>
+          <div class="cart__message" hidden>
+            <label class="sheet__label" for="cart-text">Message à m'envoyer</label>
+            <p class="cart__help">Copiez-le et envoyez-le-moi sur Slack ou par message. Rien n'est commandé ni payé sur ce site.</p>
+            <textarea class="cart__text" id="cart-text" rows="8" readonly></textarea>
+          </div>
+        </div>
+        <div class="drawer__foot cart__foot" hidden>
+          <button class="button cart__clear" type="button">Vider</button>
+          <button class="button button--primary cart__copy" type="button">Copier le message</button>
+        </div>
+      </div>
+    </dialog>
+
     <template id="tpl-product">
-      <details class="product">
-        <summary class="product__summary">
+      <article class="product">
+        <button class="product__summary" type="button" aria-haspopup="dialog">
           <span class="product__media">
             <span class="product__badge" hidden></span>
-            <span class="product__close" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M18 15l-6-6-6 6" /></svg>
-            </span>
           </span>
           <span class="product__info">
             <span class="product__kicker" hidden></span>
@@ -95,22 +170,8 @@
             <span class="product__price"></span>
             <span class="status"></span>
           </span>
-        </summary>
-        <div class="product__body">
-          <p class="product__lead" hidden></p>
-          <p class="product__description" hidden></p>
-          <p class="product__origin" hidden></p>
-          <div class="product__formats" hidden>
-            <h3 class="product__label">Formats</h3>
-            <ul class="formats"></ul>
-          </div>
-          <p class="date product__date" hidden></p>
-          <button class="button product__share" type="button" hidden>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" /><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" /></svg>
-            <span class="product__share-label">Copier le lien</span>
-          </button>
-        </div>
-      </details>
+        </button>
+      </article>
     </template>
   </body>
 </html>

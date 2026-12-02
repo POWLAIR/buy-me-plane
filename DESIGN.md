@@ -86,7 +86,7 @@ Photo carrée sur fond `surface` (rayon 6 px), puis le nom de la sous-section en
 
 ### Fiche ouverte
 
-Un `<details>` natif. Ouverte, la carte prend toute la largeur de la grille, cadrée d'un filet : photo en haut sur mobile, à gauche sur tablette, avec un bouton rond pour refermer. Puis l'accroche, la description, l'origine, les formats (poids, précision, prix, prix au kilo), la date de la saison et « Copier le lien ».
+Toute la carte est un bouton qui ouvre un volet (`<dialog>` modal) : sur mobile, un bottom sheet qui monte du bas (90 % de la hauteur au plus, coins arrondis, poignée ; on le tire vers le bas pour le fermer) ; dès 768 px, un volet de 28 rem collé à droite. Les deux se referment en glissant : photo ou pot dessiné, nom, prix et statut, accroche, description, origine, grille de prix du rayon, formats à choisir (poids, précision, prix, prix au kilo), date de la saison. En pied de volet, la quantité et « Ajouter au panier ». Le panier s'ouvre dans le même volet depuis un bouton flottant noir, et compose le message à copier.
 
 ### Ligne de liste
 

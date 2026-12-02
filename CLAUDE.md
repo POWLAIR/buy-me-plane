@@ -34,10 +34,10 @@ Pas de build ni de tests automatisés : la vérification, c'est le JSON valide p
 - Le stock s'affiche en statuts (`dispo`, `bientot-epuise`, `epuise`, `sur-demande`), jamais en quantités ; chaque badge porte un mot, pas seulement une couleur.
 - Le prix au kilo est calculé, jamais saisi ; les montants passent par `Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })`.
 - Les dates de saison se comparent en heure de Paris : `new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' })` contre `seasonal.until` (inclus).
-- Fiches en `<details>` / `<summary>` natifs ; l'`id` du produit sert d'ancre (`#miel-acacia`).
+- Un clic sur une carte (un `<button>`) ouvre le volet du produit, un `<dialog>` modal natif ; l'`id` du produit sert d'ancre (`#miel-acacia` ouvre son volet).
 - Mobile first : conçu à 360 px, zones tactiles ≥ 44 × 44 px, texte ≥ 16 px, contraste WCAG AA, focus visible, `prefers-reduced-motion` respecté.
 - `<meta name="robots" content="noindex">` et pas de `robots.txt` ; l'aperçu Slack ne vient que des balises Open Graph statiques d'`index.html`.
-- Le site affiche, il ne vend pas : ni panier, ni paiement, ni formulaire, ni infos de remise. Aucun numéro de téléphone ni système de contact sur le site ni dans le repo (décision du 26/11/2026, qui remplace la conception sur ce point).
+- Le site affiche, il ne vend pas : ni paiement, ni formulaire, ni infos de remise. Le panier (décision du 02/12/2026) ne fait que composer un message à copier et à m'envoyer ; il reste dans le `localStorage` du visiteur. Aucun numéro de téléphone ni système de contact sur le site ni dans le repo (décision du 26/11/2026, qui remplace la conception sur ce point).
 - Les choix marqués « proposé » dans la conception ne sont pas acquis : les faire valider avant de les figer.
 - Git : commits directs sur `main`, sans branche ni PR ; chaque commit sur `main` publie le site. Cette règle prime sur la convention branches/PR du bloc dogu ci-dessous et de `.claude/rules/git-commits.md`.
 

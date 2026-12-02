@@ -236,19 +236,26 @@ function photoElement(photo, alt, eager, sizes) {
   return img;
 }
 
-function renderMedia(product, eager, layout) {
+// Pot dessiné, rempli de la couleur du produit, pour les miels et confitures sans photo.
+const JAR = '<svg class="jar" viewBox="0 0 64 64"><rect class="jar__lid" x="19" y="9" width="26" height="8" rx="2"/>'
+  + '<path class="jar__body" d="M20 19h24a5 5 0 0 1 5 5v26a8 8 0 0 1-8 8H23a8 8 0 0 1-8-8V24a5 5 0 0 1 5-5z"/>'
+  + '<rect class="jar__label" x="20" y="31" width="24" height="14" rx="2"/></svg>';
+
+// decorative : l'image d'une carte bouton, dont le nom suit en texte.
+function renderMedia(product, eager, layout, decorative = false) {
   const photo = product.photos?.[0];
   if (photo) {
     const alt = isText(product.tagline) ? `${product.name}, ${product.tagline}` : product.name;
-    const sizes = layout === 'list' ? '3rem' : '(min-width: 768px) 30vw, 50vw';
-    return photoElement(photo, alt, eager, sizes);
+    const sizes = layout === 'list' ? '3rem' : layout === 'sheet' ? '(min-width: 480px) 28rem, 100vw' : '(min-width: 768px) 30vw, 50vw';
+    return photoElement(photo, decorative ? '' : alt, eager, sizes);
   }
-  // Sans photo : une pastille de la couleur du produit (un miel, une confiture),
+  // Sans photo : un pot de la couleur du produit (un miel, une confiture),
   // ou « Photo à venir ».
   if (COLOR_PATTERN.test(product.color ?? '')) {
     const swatch = make('span', 'swatch');
     swatch.style.setProperty('--swatch', product.color);
     swatch.setAttribute('aria-hidden', 'true');
+    swatch.innerHTML = JAR;
     return swatch;
   }
   const tile = make('span', 'placeholder');
@@ -269,56 +276,23 @@ function renderPrice(element, product, unitPrice) {
   element.append(money.format(price.value));
 }
 
-function renderFormats(block, product, unitPrice) {
-  const formats = product.status === 'sur-demande' ? [] : product.formats ?? [];
-  // Un format unique sans poids ni précision n'apprendrait rien de plus que le prix.
-  if (!formats.some((format) => isNumber(format.weightG) || isText(format.label)) && formats.length < 2) return false;
-  const list = block.querySelector('.formats');
-  for (const format of formats) {
-    const price = formatPrice(format, unitPrice);
-    const item = make('li', 'format');
-    const weight = isNumber(format.weightG) ? weightText(format.weightG) : null;
-    item.append(make('b', 'format__name', weight ?? format.label ?? 'Format'));
-    item.append(make('b', 'format__price', isNumber(price) ? money.format(price) : 'Sur demande'));
-    item.append(make('span', 'format__label', weight && isText(format.label) ? format.label : ''));
-    item.append(
-      make('span', 'format__kg', isNumber(price) && isNumber(format.weightG) ? `${money.format(pricePerKg(price, format.weightG))} le kg` : ''),
-    );
-    list.append(item);
-  }
-  block.hidden = false;
-  return true;
+function formatText(format) {
+  const weight = isNumber(format?.weightG) ? weightText(format.weightG) : null;
+  const label = isText(format?.label) ? format.label : null;
+  if (weight && label) return `${weight} (${label})`;
+  return weight ?? label ?? '';
 }
 
-// Une fiche sans rien de plus à montrer n'est pas dépliable : la carte suffit.
-function flattenCard(card) {
-  const flat = document.createElement('article');
-  flat.className = card.className;
-  flat.id = card.id;
-  const inner = make('div', 'product__summary');
-  inner.append(...card.querySelector('.product__summary').childNodes);
-  flat.append(inner);
-  return flat;
-}
-
-function shareProduct(button, id) {
-  const label = button.querySelector('.product__share-label');
-  const url = `${location.origin}${location.pathname}#${id}`;
-  navigator.clipboard.writeText(url).then(
-    () => {
-      label.textContent = 'Lien copié';
-      setTimeout(() => (label.textContent = 'Copier le lien'), 2000);
-    },
-    () => (label.textContent = 'Copie impossible : utilisez la barre d’adresse'),
-  );
-}
+// Tous les produits affichés, par id : la carte, le volet et le panier y puisent.
+const catalog = new Map();
+const categoryOrder = [];
 
 function renderProduct(product, ctx) {
   const card = cloneTemplate('tpl-product');
   card.id = product.id;
   card.classList.add(`product--${product.status}`);
   const media = card.querySelector('.product__media');
-  media.prepend(renderMedia(product, ctx.eager, ctx.layout));
+  media.prepend(renderMedia(product, ctx.eager, ctx.layout, true));
   if (product.status === 'epuise' || product.status === 'bientot-epuise') {
     setText(media.querySelector('.product__badge'), STATUS_LABELS[product.status]);
   }
@@ -331,23 +305,8 @@ function renderProduct(product, ctx) {
   status.textContent = STATUS_LABELS[product.status];
   status.classList.add(`status--${product.status}`);
 
-  setText(card.querySelector('.product__lead'), product.tagline);
-  setText(card.querySelector('.product__description'), product.description);
-  setText(card.querySelector('.product__origin'), product.origin);
-  const hasFormats = renderFormats(card.querySelector('.product__formats'), product, ctx.unitPrice);
-  const hasMore = hasFormats || [product.tagline, product.description, product.origin].some(isText);
-  if (!hasMore) return flattenCard(card);
-
-  fillDate(card.querySelector('.product__date'), ctx.date);
-  if (navigator.clipboard && window.isSecureContext) {
-    const share = card.querySelector('.product__share');
-    share.hidden = false;
-    share.addEventListener('click', () => shareProduct(share, product.id));
-  }
-  // Ouvrir une fiche met son ancre dans l'URL, pour copier un lien direct.
-  card.addEventListener('toggle', () => {
-    if (card.open && location.hash !== `#${product.id}`) history.replaceState(null, '', `#${product.id}`);
-  });
+  // Le clic ouvre le volet du produit, d'où on l'ajoute au panier.
+  card.querySelector('.product__summary').addEventListener('click', () => openProduct(product.id));
   return card;
 }
 
@@ -417,12 +376,15 @@ function renderCategory(category, products, groups, imageBudget) {
   }
 
   const unitPrice = tierUnitPrice(category.priceTiers);
+  let tiersTable = null;
   if (category.priceTiers) {
     section.classList.add('category--tiers');
     const tiers = section.querySelector('.category__tiers');
-    tiers.append(renderTiers(category, products));
+    tiersTable = renderTiers(category, products);
+    tiers.append(tiersTable);
     tiers.hidden = false;
   }
+  categoryOrder.push(category.id);
 
   // Les sous-sections ne coupent plus la grille : leur nom passe au-dessus de chaque
   // produit, et les produits suivent l'ordre des sous-sections.
@@ -431,15 +393,20 @@ function renderCategory(category, products, groups, imageBudget) {
   // Les épuisés restent en fin de rayon, quelle que soit leur sous-section.
   const soldOut = (p) => Number(p.status === 'epuise');
   const ordered = groups.length ? [...products].sort((a, b) => soldOut(a) - soldOut(b) || order(a) - order(b)) : products;
-  const cards = ordered.map((product) =>
-    renderProduct(product, {
+  const cards = ordered.map((product) => {
+    const ctx = {
+      product,
+      category,
       unitPrice,
+      tiers: tiersTable,
       eager: layout === 'cards' && imageBudget.count-- > 0,
       layout,
       kicker: groupName.get(product.group),
       date: category.seasonal?.label,
-    }),
-  );
+    };
+    catalog.set(product.id, ctx);
+    return renderProduct(product, ctx);
+  });
 
   const list = section.querySelector('.category__products');
   list.id = `${category.id}-produits`;
@@ -460,6 +427,446 @@ function renderCategory(category, products, groups, imageBudget) {
   });
   list.append(makeGrid(cards.slice(0, VISIBLE_CARDS)), more);
   return section;
+}
+
+// --- Volets ------------------------------------------------------------------------
+
+// Un volet est un <dialog> modal : Échap le ferme, le focus y reste, puis revient
+// sur l'élément qui l'a ouvert. Un clic sur le fond le ferme aussi.
+// Sur mobile, c'est un bottom sheet : il descend en se fermant, et on peut le tirer vers le bas.
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isBottomSheet = () => window.matchMedia('(max-width: 767.98px)').matches;
+
+function closeDrawer(dialog) {
+  if (!dialog.open || dialog.classList.contains('drawer--closing')) return;
+  let timer = null;
+  const finish = (animated = true) => {
+    clearTimeout(timer);
+    dialog.removeEventListener('animationend', onEnd);
+    // Rouvert pendant l'animation : on le laisse ouvert.
+    if (animated && !dialog.classList.contains('drawer--closing')) return;
+    dialog.classList.remove('drawer--closing');
+    dialog.style.transform = '';
+    dialog.close();
+  };
+  const onEnd = (event) => {
+    if (event.target === dialog) finish();
+  };
+  if (prefersReducedMotion()) return finish(false);
+  dialog.classList.add('drawer--closing');
+  dialog.addEventListener('animationend', onEnd);
+  // Filet de sécurité si l'animation ne se termine pas (onglet en arrière-plan…).
+  timer = setTimeout(finish, 450);
+}
+
+// Tirer la poignée ou la barre du haut vers le bas : au-delà d'un seuil, ou d'un geste
+// rapide, le volet se ferme ; sinon il revient en place.
+function setupSwipe(dialog) {
+  let drag = null;
+  for (const handle of dialog.querySelectorAll('.drawer__grab, .drawer__bar')) {
+    handle.addEventListener('pointerdown', (event) => {
+      if (!isBottomSheet() || event.button !== 0 || event.target.closest('button')) return;
+      drag = { id: event.pointerId, y: event.clientY, time: performance.now(), dy: 0 };
+      handle.setPointerCapture(event.pointerId);
+      dialog.style.transition = 'none';
+    });
+    handle.addEventListener('pointermove', (event) => {
+      if (!drag || event.pointerId !== drag.id) return;
+      drag.dy = Math.max(0, event.clientY - drag.y);
+      dialog.style.transform = `translateY(${drag.dy}px)`;
+    });
+    const release = (event) => {
+      if (!drag || event.pointerId !== drag.id) return;
+      const { dy, time } = drag;
+      drag = null;
+      dialog.style.transition = '';
+      const speed = dy / Math.max(1, performance.now() - time);
+      if (dy > 110 || (dy > 30 && speed > 0.5)) closeDrawer(dialog);
+      else dialog.style.transform = '';
+    };
+    handle.addEventListener('pointerup', release);
+    handle.addEventListener('pointercancel', release);
+  }
+}
+
+function setupDrawer(dialog) {
+  for (const button of dialog.querySelectorAll('.drawer__close')) {
+    button.addEventListener('click', () => closeDrawer(dialog));
+  }
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) closeDrawer(dialog);
+  });
+  // Échap : même fermeture animée que la croix.
+  dialog.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    closeDrawer(dialog);
+  });
+  setupSwipe(dialog);
+}
+
+const MAX_QTY = 99;
+const sheet = { id: null, qty: 1 };
+
+function setStepper(value) {
+  sheet.qty = Math.min(MAX_QTY, Math.max(1, value));
+  const drawer = document.getElementById('product-drawer');
+  drawer.querySelector('.stepper__value').textContent = String(sheet.qty);
+  drawer.querySelector('[data-step="-1"]').disabled = sheet.qty <= 1;
+  drawer.querySelector('[data-step="1"]').disabled = sheet.qty >= MAX_QTY;
+}
+
+function renderSheetFormats(fieldset, entry) {
+  const { product, unitPrice } = entry;
+  const formats = product.status === 'sur-demande' ? [] : product.formats ?? [];
+  const box = fieldset.querySelector('.formats');
+  box.replaceChildren();
+  // Un format unique sans poids ni précision n'apprendrait rien de plus que le prix.
+  const useful = formats.length > 1 || formats.some((format) => formatText(format) !== '');
+  fieldset.hidden = !useful;
+  if (!useful) return;
+  const choice = formats.length > 1;
+  fieldset.querySelector('legend').textContent = choice ? 'Choisir le format' : 'Format';
+  formats.forEach((format, i) => {
+    const price = formatPrice(format, unitPrice);
+    const weight = isNumber(format.weightG) ? weightText(format.weightG) : null;
+    const row = make(choice ? 'label' : 'div', 'format');
+    if (choice) {
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'sheet-format';
+      input.value = String(i);
+      input.checked = i === 0;
+      input.className = 'format__radio';
+      row.append(input);
+    }
+    row.append(make('b', 'format__name', weight ?? format.label ?? 'Format'));
+    row.append(make('b', 'format__price', isNumber(price) ? money.format(price) : 'Sur demande'));
+    row.append(make('span', 'format__label', weight && isText(format.label) ? format.label : ''));
+    row.append(
+      make('span', 'format__kg', isNumber(price) && isNumber(format.weightG) ? `${money.format(pricePerKg(price, format.weightG))} le kg` : ''),
+    );
+    box.append(row);
+  });
+}
+
+function openProduct(id) {
+  const entry = catalog.get(id);
+  if (!entry) return;
+  const { product } = entry;
+  const drawer = document.getElementById('product-drawer');
+  sheet.id = id;
+  drawer.className = `drawer drawer--product product--${product.status}`;
+
+  const media = drawer.querySelector('.sheet__media');
+  media.replaceChildren(renderMedia(product, true, 'sheet'));
+  setText(drawer.querySelector('.sheet__kicker'), entry.kicker);
+  drawer.querySelector('.sheet__name').textContent = product.name;
+  const price = drawer.querySelector('.sheet__price');
+  price.replaceChildren();
+  price.className = 'sheet__price';
+  renderPrice(price, product, entry.unitPrice);
+  const status = drawer.querySelector('.sheet__line .status');
+  status.textContent = STATUS_LABELS[product.status];
+  status.className = `status status--${product.status}`;
+
+  setText(drawer.querySelector('.sheet__lead'), product.tagline);
+  setText(drawer.querySelector('.sheet__description'), product.description);
+  setText(drawer.querySelector('.sheet__origin'), product.origin);
+  const tiers = drawer.querySelector('.sheet__tiers');
+  tiers.replaceChildren();
+  if (entry.tiers) tiers.append(entry.tiers.cloneNode(true));
+  tiers.hidden = !entry.tiers;
+  renderSheetFormats(drawer.querySelector('.sheet__formats'), entry);
+  const date = drawer.querySelector('.sheet__date');
+  date.hidden = true;
+  fillDate(date, entry.date);
+
+  const soldOut = product.status === 'epuise';
+  const add = drawer.querySelector('.sheet__add');
+  add.disabled = soldOut;
+  add.textContent = soldOut ? 'Épuisé pour le moment' : 'Ajouter au panier';
+  drawer.querySelector('.stepper').hidden = soldOut;
+  setStepper(1);
+
+  drawer.querySelector('.drawer__body').scrollTop = 0;
+  if (!drawer.open) drawer.showModal();
+}
+
+function setupProductDrawer() {
+  const drawer = document.getElementById('product-drawer');
+  setupDrawer(drawer);
+  for (const button of drawer.querySelectorAll('[data-step]')) {
+    button.addEventListener('click', () => setStepper(sheet.qty + Number(button.dataset.step)));
+  }
+  drawer.querySelector('.sheet__add').addEventListener('click', () => {
+    const checked = drawer.querySelector('input[name="sheet-format"]:checked');
+    addToCart(sheet.id, checked ? Number(checked.value) : 0, sheet.qty);
+    closeDrawer(drawer);
+  });
+  // Un lien vers une fiche (#miel-acacia) ouvre son volet ; une fois refermé,
+  // l'ancre quitte l'URL pour qu'un rechargement ne le rouvre pas.
+  drawer.addEventListener('close', () => {
+    if (location.hash === `#${sheet.id}`) history.replaceState(null, '', location.pathname + location.search);
+  });
+}
+
+// --- Panier ------------------------------------------------------------------------
+
+// Le panier ne vend rien : il compose un message à copier et à m'envoyer.
+// Il reste dans ce navigateur (localStorage), sans jamais quitter l'appareil.
+const CART_KEY = 'buy-me-plane:panier';
+let cart = [];
+
+function loadCart() {
+  let saved = [];
+  try {
+    saved = JSON.parse(localStorage.getItem(CART_KEY) ?? '[]');
+  } catch {
+    saved = [];
+  }
+  if (!Array.isArray(saved)) saved = [];
+  // Un produit retiré, épuisé ou hors saison depuis la dernière visite quitte le panier.
+  cart = saved.filter((item) => {
+    const entry = isObject(item) ? catalog.get(item.id) : null;
+    if (!entry || entry.product.status === 'epuise') return false;
+    if (!Number.isInteger(item.qty) || item.qty < 1) return false;
+    const count = entry.product.formats?.length ?? 0;
+    return Number.isInteger(item.format) && item.format >= 0 && (item.format < count || item.format === 0);
+  });
+}
+
+function saveCart() {
+  try {
+    localStorage.setItem(CART_KEY, JSON.stringify(cart));
+  } catch {
+    // Navigation privée ou stockage bloqué : le panier vit le temps de la page.
+  }
+}
+
+function addToCart(id, format, qty) {
+  const line = cart.find((item) => item.id === id && item.format === format);
+  if (line) line.qty = Math.min(MAX_QTY, line.qty + qty);
+  else cart.push({ id, format, qty });
+  saveCart();
+  renderCart();
+  const entry = catalog.get(id);
+  announce(`Ajouté au panier : ${entry.product.name} × ${qty}`);
+  const button = document.getElementById('cart-button');
+  button.classList.remove('cart-button--bump');
+  void button.offsetWidth; // relance l'animation
+  button.classList.add('cart-button--bump');
+}
+
+function announce(message) {
+  const live = document.getElementById('cart-live');
+  live.textContent = '';
+  setTimeout(() => (live.textContent = message), 50);
+}
+
+// Coût minimal de n unités avec la grille (« 6 pots + le 7e offert » couvre 7 pots).
+function tierCost(tiers, n) {
+  const best = [0];
+  for (let i = 1; i <= n; i++) {
+    best[i] = Infinity;
+    for (const tier of tiers) {
+      const covers = tier.qty + (tier.bonusQty ?? 0);
+      best[i] = Math.min(best[i], tier.price + best[Math.max(0, i - covers)]);
+    }
+  }
+  return roundCents(best[n]);
+}
+
+// Regroupe les lignes par rayon, dans l'ordre de la page, et calcule les prix.
+// Dans un rayon avec grille, les variétés se mélangent : la grille s'applique au total.
+function computeCart() {
+  const groups = categoryOrder
+    .map((categoryId) => {
+      const lines = cart
+        .map((item) => ({ item, entry: catalog.get(item.id) }))
+        .filter(({ entry }) => entry.category.id === categoryId)
+        .map(({ item, entry }) => {
+          const format = entry.product.formats?.[item.format];
+          const onRequest = entry.product.status === 'sur-demande';
+          const pooled = !onRequest && Boolean(entry.category.priceTiers) && !isNumber(format?.price);
+          const unit = onRequest ? null : format?.price ?? null;
+          return { item, entry, format, pooled, total: isNumber(unit) ? roundCents(unit * item.qty) : null };
+        });
+      if (!lines.length) return null;
+      const category = lines[0].entry.category;
+      const pooledCount = lines.filter((line) => line.pooled).reduce((sum, line) => sum + line.item.qty, 0);
+      let pool = null;
+      if (pooledCount) {
+        const unit = isText(category.unit) ? category.unit.trim() : 'unité';
+        const total = tierCost(category.priceTiers, pooledCount);
+        // « Le 7e pot est offert » : une unité de plus au même prix.
+        const free = tierCost(category.priceTiers, pooledCount + 1) === total;
+        pool = { count: pooledCount, unit, total, free };
+      }
+      const subtotal = lines.reduce((sum, line) => sum + (line.total ?? 0), 0) + (pool?.total ?? 0);
+      return { category, lines, pool, subtotal: roundCents(subtotal) };
+    })
+    .filter(Boolean);
+  const total = roundCents(groups.reduce((sum, group) => sum + group.subtotal, 0));
+  const onRequest = groups.some((group) => group.lines.some((line) => !line.pooled && line.total === null));
+  const count = cart.reduce((sum, item) => sum + item.qty, 0);
+  return { groups, total, onRequest, count };
+}
+
+function lineName(line) {
+  const detail = formatText(line.format);
+  return detail ? `${line.entry.product.name}, ${detail}` : line.entry.product.name;
+}
+
+function cartMessage(summary) {
+  const out = ['Bonjour Paul, je voudrais commander :'];
+  for (const group of summary.groups) {
+    out.push('');
+    out.push(group.pool
+      ? `${group.category.name} : ${group.pool.count} ${plural(group.pool.unit, group.pool.count)} pour ${money.format(group.pool.total)}`
+      : group.category.name);
+    for (const line of group.lines) {
+      let text = `- ${lineName(line)} × ${line.item.qty}`;
+      if (!line.pooled) text += ` : ${line.total === null ? 'prix sur demande' : money.format(line.total)}`;
+      out.push(text);
+    }
+  }
+  out.push('');
+  out.push(`Total : ${money.format(summary.total)}${summary.onRequest ? ' (hors articles sur demande)' : ''}`);
+  out.push('', 'Merci !');
+  return out.join('\n');
+}
+
+function cartLine(line) {
+  const row = make('li', 'cart-line');
+  const text = make('span', 'cart-line__text');
+  text.append(make('span', 'cart-line__name', line.entry.product.name));
+  const detail = formatText(line.format);
+  if (detail) text.append(make('span', 'cart-line__detail', detail));
+  row.append(text);
+
+  const stepper = make('span', 'stepper stepper--small');
+  stepper.setAttribute('role', 'group');
+  stepper.setAttribute('aria-label', `Quantité de ${line.entry.product.name}`);
+  const minus = make('button', 'stepper__button');
+  minus.type = 'button';
+  minus.setAttribute('aria-label', line.item.qty > 1 ? 'Un de moins' : `Retirer ${line.entry.product.name}`);
+  minus.append(svg(line.item.qty > 1 ? '<path d="M5 12h14"/>' : PATH_TRASH));
+  minus.addEventListener('click', () => changeQty(line.item, -1));
+  const plus = make('button', 'stepper__button');
+  plus.type = 'button';
+  plus.setAttribute('aria-label', 'Un de plus');
+  plus.disabled = line.item.qty >= MAX_QTY;
+  plus.append(svg('<path d="M12 5v14M5 12h14"/>'));
+  plus.addEventListener('click', () => changeQty(line.item, 1));
+  stepper.append(minus, make('span', 'stepper__value', String(line.item.qty)), plus);
+  row.append(stepper);
+
+  const price = line.pooled ? '' : line.total === null ? 'Sur demande' : money.format(line.total);
+  row.append(make('span', `cart-line__price${line.total === null && !line.pooled ? ' cart-line__price--ask' : ''}`, price));
+  return row;
+}
+
+const PATH_TRASH = '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>';
+
+function changeQty(item, delta) {
+  item.qty = Math.min(MAX_QTY, item.qty + delta);
+  if (item.qty < 1) {
+    cart = cart.filter((other) => other !== item);
+    announce(`${catalog.get(item.id).product.name} retiré du panier`);
+  }
+  saveCart();
+  renderCart();
+  // Le bouton cliqué a été reconstruit : le focus revient dans le panier.
+  const drawer = document.getElementById('cart-drawer');
+  if (drawer.open && !drawer.contains(document.activeElement)) drawer.querySelector('.drawer__close').focus();
+}
+
+function renderCart() {
+  const summary = computeCart();
+  const empty = summary.count === 0;
+
+  const button = document.getElementById('cart-button');
+  button.hidden = empty;
+  document.body.classList.toggle('has-cart', !empty);
+  button.querySelector('.cart-button__count').textContent = String(summary.count);
+  button.querySelector('.cart-button__total').textContent = summary.total > 0 ? money.format(summary.total) : '';
+  button.setAttribute('aria-label', `Panier : ${summary.count} ${plural('article', summary.count)}${summary.total > 0 ? `, ${money.format(summary.total)}` : ''}`);
+
+  const drawer = document.getElementById('cart-drawer');
+  drawer.querySelector('.cart__empty').hidden = !empty;
+  drawer.querySelector('.cart__message').hidden = empty;
+  drawer.querySelector('.cart__foot').hidden = empty;
+  const groups = drawer.querySelector('.cart__groups');
+  groups.replaceChildren();
+  for (const group of summary.groups) {
+    const block = make('section', 'cart-group');
+    block.append(make('h3', 'cart-group__title', group.category.name));
+    const list = make('ul', 'cart-group__lines');
+    list.append(...group.lines.map(cartLine));
+    block.append(list);
+    if (group.pool) {
+      const pool = make('p', 'cart-group__pool');
+      pool.append(
+        make('span', '', `${group.pool.count} ${plural(group.pool.unit, group.pool.count)}, variétés mélangées`),
+        make('b', '', money.format(group.pool.total)),
+      );
+      block.append(pool);
+      if (group.pool.free) {
+        block.append(make('p', 'cart-group__hint', `Le ${group.pool.count + 1}e ${group.pool.unit} est offert : ajoutez-en un, il ne change pas le prix.`));
+      }
+    }
+    groups.append(block);
+  }
+  const total = drawer.querySelector('.cart__total');
+  total.hidden = empty;
+  total.replaceChildren(make('span', '', 'Total'), make('b', '', money.format(summary.total)));
+  if (summary.onRequest) total.append(make('small', '', 'hors articles sur demande'));
+  drawer.querySelector('.cart__text').value = empty ? '' : cartMessage(summary);
+}
+
+async function copyMessage(button) {
+  const drawer = document.getElementById('cart-drawer');
+  const area = drawer.querySelector('.cart__text');
+  const done = (label) => {
+    button.textContent = label;
+    clearTimeout(copyMessage.timer);
+    copyMessage.timer = setTimeout(() => (button.textContent = 'Copier le message'), 2500);
+  };
+  try {
+    if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(area.value);
+    else {
+      area.select();
+      if (!document.execCommand('copy')) throw new Error('copie refusée');
+    }
+    done('Message copié');
+    announce('Message copié : collez-le dans Slack ou dans un message.');
+  } catch {
+    area.focus();
+    area.select();
+    done('Sélectionné : copiez-le');
+  }
+}
+
+function setupCart() {
+  const drawer = document.getElementById('cart-drawer');
+  setupDrawer(drawer);
+  document.getElementById('cart-button').addEventListener('click', () => drawer.showModal());
+  drawer.querySelector('.cart__copy').addEventListener('click', (event) => copyMessage(event.currentTarget));
+  drawer.querySelector('.cart__clear').addEventListener('click', () => {
+    cart = [];
+    saveCart();
+    renderCart();
+    announce('Panier vidé');
+    closeDrawer(drawer);
+  });
+  loadCart();
+  renderCart();
+  // Un panier modifié dans un autre onglet.
+  window.addEventListener('storage', (event) => {
+    if (event.key !== CART_KEY) return;
+    loadCart();
+    renderCart();
+  });
 }
 
 // --- Marchés ---------------------------------------------------------------------
@@ -676,9 +1083,10 @@ function openFromHash() {
   // Une fiche rangée derrière « Voir les N autres » : on déplie d'abord la liste.
   const more = target.closest('details.more');
   if (more) more.open = true;
-  if (target instanceof HTMLDetailsElement) target.open = true;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   target.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
+  // Un lien vers un produit ouvre son volet.
+  if (catalog.has(id)) openProduct(id);
 }
 
 function showStatus(message) {
@@ -725,6 +1133,8 @@ async function main() {
     navEntries.push({ id: markets.id, label: 'Marchés' });
   }
   renderNav(navEntries);
+  setupProductDrawer();
+  setupCart();
 
   openFromHash();
   window.addEventListener('hashchange', openFromHash);
