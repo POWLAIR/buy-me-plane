@@ -6,7 +6,7 @@
     <title>buy-me-plane · miel, chocolats de Noël et bougies</title>
     <meta name="description" content="Miel, chocolats de Noël et bougies à la cire d'abeille : ce qui est disponible, et à quel prix." />
     <meta name="robots" content="noindex" />
-    <meta name="theme-color" content="#fbfaf6" />
+    <meta name="theme-color" content="#ffffff" />
 
     <!-- Aperçu Slack : Slack lit ces balises sans exécuter le JS. Pour annoncer une saison dans l'aperçu, modifier ici. -->
     <meta property="og:type" content="website" />
@@ -21,23 +21,28 @@
     <meta property="og:image:alt" content="Ballotins de chocolats de Noël de buy-me-plane" />
     <meta name="twitter:card" content="summary_large_image" />
 
-    <link rel="preload" href="fonts/big-shoulders-display.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/inter-variable.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="styles.css" />
     <script src="app.js" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#catalogue">Aller au catalogue</a>
 
-    <header class="sign" id="top">
-      <h1 class="sign__name">buy-me-plane</h1>
-      <p class="sign__baseline">Miel du Rucher de Rimons, confitures et bougies à la cire d'abeille, plus les offres de saison</p>
-    </header>
-    <nav class="aisles" aria-label="Rayons" id="nav">
-      <a class="aisles__home" href="#top">buy-me-plane</a>
-    </nav>
+    <a class="announce" id="announce" href="#catalogue" hidden></a>
+
+    <div class="topbar">
+      <header class="masthead" id="top">
+        <a class="brand" href="#top">buy-me-plane</a>
+        <p class="masthead__note">Mis à jour selon le stock</p>
+      </header>
+      <nav class="aisles" aria-label="Rayons" id="nav"></nav>
+    </div>
 
     <main id="catalogue" tabindex="-1">
+      <div class="intro">
+        <h1 class="intro__title">Miel du Rucher de Rimons, confitures et bougies</h1>
+        <p class="intro__lead">Ce qui est disponible en ce moment, et à quel prix.</p>
+      </div>
       <noscript>
         <p class="notice">Le catalogue a besoin de JavaScript pour s'afficher.</p>
       </noscript>
@@ -48,17 +53,23 @@
 
     <footer class="footer">
       <p class="footer__name">buy-me-plane</p>
-      <p>Catalogue mis à jour selon le stock.</p>
+      <p class="footer__note">Catalogue mis à jour selon le stock.</p>
     </footer>
 
     <template id="tpl-category">
       <section class="category">
         <div class="category__inner">
           <header class="category__header">
-            <h2 class="category__title"><span class="category__name"></span></h2>
-            <p class="category__subtitle" hidden></p>
-            <p class="category__date" hidden></p>
-            <p class="category__intro" hidden></p>
+            <figure class="category__banner" hidden></figure>
+            <div class="category__text">
+              <p class="category__eyebrow" hidden></p>
+              <div class="category__heading">
+                <h2 class="category__title"></h2>
+                <p class="category__count" hidden></p>
+              </div>
+              <p class="category__intro" hidden></p>
+              <p class="date category__date" hidden></p>
+            </div>
           </header>
           <div class="category__tiers" hidden></div>
           <div class="category__products"></div>
@@ -69,30 +80,35 @@
     <template id="tpl-product">
       <details class="product">
         <summary class="product__summary">
-          <span class="product__media"></span>
-          <span class="shelf">
-            <span class="shelf__label">
-              <span class="product__name"></span>
-              <span class="product__format"></span>
+          <span class="product__media">
+            <span class="product__badge" hidden></span>
+            <span class="product__close" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M18 15l-6-6-6 6" /></svg>
             </span>
-            <span class="shelf__price"></span>
-            <span class="shelf__kg"></span>
           </span>
-          <span class="product__meta">
-            <span class="product__tagline"></span>
+          <span class="product__info">
+            <span class="product__kicker" hidden></span>
+            <span class="product__name"></span>
+            <span class="product__tagline" hidden></span>
+          </span>
+          <span class="product__end">
+            <span class="product__price"></span>
             <span class="status"></span>
           </span>
         </summary>
         <div class="product__body">
+          <p class="product__lead" hidden></p>
           <p class="product__description" hidden></p>
           <p class="product__origin" hidden></p>
-          <table class="formats product__formats" hidden>
-            <caption class="visually-hidden">Formats et prix</caption>
-            <thead>
-              <tr><th scope="col">Format</th><th scope="col">Prix</th><th scope="col">Au kilo</th></tr>
-            </thead>
-            <tbody></tbody>
-          </table>
+          <div class="product__formats" hidden>
+            <h3 class="product__label">Formats</h3>
+            <ul class="formats"></ul>
+          </div>
+          <p class="date product__date" hidden></p>
+          <button class="button product__share" type="button" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" /><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" /></svg>
+            <span class="product__share-label">Copier le lien</span>
+          </button>
         </div>
       </details>
     </template>

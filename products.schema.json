@@ -166,6 +166,11 @@
           "type": "string",
           "description": "Une phrase sous le titre"
         },
+        "photo": {
+          "type": "string",
+          "pattern": "^img/[a-z0-9-]+\\.webp$",
+          "description": "Photo bandeau en tête du rayon (ex. l'offre de saison)"
+        },
         "seasonal": {
           "type": "object",
           "description": "Rend la catégorie saisonnière : affichée en tête de page de from à until inclus, masquée ensuite.",
@@ -242,25 +247,16 @@
           "type": "string",
           "description": "Nom court pour la barre de navigation (ex. Chocolats)"
         },
-        "icon": {
-          "enum": [
-            "coffret",
-            "miel",
-            "confiture",
-            "bougie"
-          ],
-          "description": "Pictogramme du rayon, dans la barre de navigation et devant le titre ; facultatif"
-        },
         "layout": {
           "enum": [
             "cards",
             "list"
           ],
-          "description": "cards (défaut) : grille de cartes avec grandes photos ; list : liste compacte avec petites vignettes, pour un rayon long ou sans photos"
+          "description": "cards (défaut) : grille de cartes avec photo carrée ; list : liste compacte avec pastille de couleur ou petite vignette, pour un rayon sans photos"
         },
         "groups": {
           "type": "array",
-          "description": "Sous-sections de la catégorie, dans l'ordre d'affichage ; chaque produit s'y range avec son champ group.",
+          "description": "Sous-sections de la catégorie, dans l'ordre d'affichage : leur nom s'affiche au-dessus de chaque produit (champ group), dans une seule grille.",
           "items": {
             "type": "object",
             "required": [
@@ -275,16 +271,7 @@
               "name": {
                 "type": "string",
                 "minLength": 1,
-                "description": "Sous-titre (ex. Chocolats)"
-              },
-              "intro": {
-                "type": "string",
-                "description": "Une phrase sous le sous-titre"
-              },
-              "photo": {
-                "type": "string",
-                "pattern": "^img/[a-z0-9-]+\\.webp$",
-                "description": "Photo bandeau de la sous-section"
+                "description": "Nom affiché au-dessus des produits (ex. Chocolats)"
               }
             }
           }

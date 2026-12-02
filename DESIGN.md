@@ -1,141 +1,120 @@
 ---
 name: buy-me-plane
-description: L'épicerie de quartier — une enseigne, une seule encre, et chaque prix affiché comme une étiquette de rayon.
+description: Une boutique sobre — fond blanc, une encre presque noire, une seule police, des filets fins ; la photo, le prix et le statut d'abord.
 colors:
-  paper: "#fbfaf6"
-  white: "#ffffff"
-  ink: "#1e3b2c"
-  ink-soft: "#536559"
-  line: "#d3d8cd"
-  honey: "#eeb135"
-  honey-pale: "#fbf0d2"
-  plum-pale: "#f6e5ea"
-  berry: "#b4231f"
-  ok: "#2f8a4e"
-  soon: "#d9822b"
-  out: "#9a948a"
+  bg: "#ffffff"
+  ink: "#1a1a18"
+  ink-2: "#3d3c39"
+  muted: "#5f5e5a"
+  line: "#e7e5e0"
+  line-strong: "#cfccc5"
+  surface: "#f5f4f0"
+  accent: "#a01c1c"
+  accent-pale: "#fbeeee"
+  best: "#fdf6e6"
+  tag-bg: "#f2dfae"
+  tag-ink: "#6b4300"
+  ok: "#1f7a45"
+  soon: "#c2410c"
+  out: "#8a8780"
 typography:
-  sign:
-    fontFamily: "'Big Shoulders Display', 'Arial Narrow', sans-serif"
-    fontWeight: 900
-    textTransform: uppercase
-    lineHeight: 0.9
-    use: "enseigne, titres de rayon, prix, navigation"
-  serif:
-    fontFamily: "'Instrument Serif', Georgia, serif"
-    fontStyle: italic
-    fontWeight: 400
-    use: "noms des produits, accroches de rayon, origine"
-  text:
-    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
-    fontSize: "1rem"
-    lineHeight: 1.45
-    use: "accroches, descriptions, statuts"
+  font:
+    fontFamily: "'Inter', system-ui, sans-serif"
+    file: "fonts/inter-variable.woff2 (variable 100–900, licence OFL : fonts/inter-OFL.txt)"
+  scale:
+    h1: "26px mobile, 34px tablette · 600 · -0.025em"
+    h2: "24px mobile, 28px tablette · 600 · -0.02em"
+    body: "16px · 400 · 1.5"
+    name-price: "16px · 500 (nom), 600 (prix)"
+    secondary: "14px (statut, accroche en liste, prix au kilo)"
+    label: "12–13px capitales espacées (sous-section, « Formats », étiquettes)"
 spacing:
-  1: "4px"
-  2: "8px"
-  3: "12px"
-  4: "16px"
-  5: "24px"
-  6: "40px"
-  7: "64px"
-components:
-  shelf-label:
-    backgroundColor: "{colors.white}"
-    border: "2px solid {colors.ink}"
-  date:
-    backgroundColor: "{colors.berry}"
-    textColor: "{colors.white}"
-    rounded: "999px"
-  price-board:
-    backgroundColor: "{colors.paper}"
-    border: "2px solid {colors.ink}"
-    best: "{colors.honey}"
+  gutter: "16px mobile, 32px tablette"
+  grid-gap: "12 × 28px mobile, 16 × 32px tablette"
+  section: "40px haut, 48px bas ; séparateur de 8px surface entre rayons"
+radius:
+  card: "6px"
+  panel: "8px"
+breakpoints:
+  tablet: "768px"
+  desktop: "1100px"
 ---
 
 # Design System: buy-me-plane
 
 ## Overview
 
-Une épicerie de quartier française : une enseigne en capitales condensées entre deux doubles filets, des rayons signalés par de petits pictogrammes, et chaque prix posé sur une étiquette de rayon, comme en magasin. Le décor reste sobre (fond clair, une encre, ni texture ni rotation) pour que la disponibilité et le prix se lisent tout de suite. Inspirations : l'enseigne de Causses, la retenue des confituriers (La Chambre aux Confitures, Bonne Maman), l'étiquette du Rucher de Rimons.
+Une boutique en ligne classique et sérieuse, dans l'esprit des thèmes Shopify sobres : fond blanc, une seule encre presque noire, une seule police, des filets fins. Rien ne décore : les photos, les prix et les statuts portent la page. Maquette de référence : https://claude.ai/artifact/2fsdCr2FH1N1FZKZ5TCZKP (mobile 360 px et tablette 768 px).
 
 ## Colors
 
-- **Encre** (`ink`) : la seule couleur de dessin. Textes, filets, cadres des photos et des étiquettes, pictogrammes.
-- **Papier** (`paper`) : le fond. **Blanc** (`white`) : les étiquettes de rayon.
-- **Miel** (`honey`) : la meilleure offre de la grille. **Miel pâle** (`honey-pale`) : le fond du rayon miel, de l'affichette de saison et des vignettes.
-- **Prune pâle** (`plum-pale`) : le fond du rayon confitures.
-- **Groseille** (`berry`) : uniquement la date limite de la saison.
-- Statuts : `ok`, `soon`, `out` colorent une petite pastille devant le mot, jamais le mot seul.
+- **Encre** (`ink`) : textes, boutons à contour, pastille du rayon en cours, numéros des marchés.
+- **Gris** (`muted`) : textes secondaires (6,4:1 sur blanc). `ink-2` pour les textes longs des fiches.
+- **Surface** (`surface`) : fond des photos et des vignettes, séparateur de 8 px entre rayons, en-tête de la grille de prix, pied de page.
+- **Filets** (`line`) : 1 px, entre les lignes de liste, autour des fiches ouvertes et des formats.
+- **Saison** (`accent`, `accent-pale`) : uniquement le titre de l'offre (« Édition Noël ») et la date limite.
+- **Meilleur prix** (`best`, `tag-bg`, `tag-ink`) : la ligne la moins chère au pot de la grille.
+- **Statuts** : un point coloré devant le mot (`ok`, `soon`, `out`, contour pour « Sur demande »), jamais la couleur seule.
 
 ### Named Rules
 
-**Une seule encre.** Tout ce qui est dessiné l'est en vert épicerie. Une nouvelle couleur ne sert que de fond de rayon, en très pâle.
+**Le rouge, c'est la saison.** Rien d'autre n'est rouge.
 
-**Le rouge, c'est la date.**
+**Pas de fond de couleur par rayon.** Tous les rayons sont sur blanc, séparés par une bande `surface`.
 
 ## Typography
 
-Deux polices auto-hébergées, plus la police du système pour le texte courant.
+Une seule police auto-hébergée, Inter, en variable. Hiérarchie par la taille et la graisse, jamais par une deuxième famille. Les prix en chiffres tabulaires.
 
-- **Enseigne** (`fonts/big-shoulders-display.woff2`, 700–900, capitales) : le nom du site, les titres de rayon et de sous-section, la navigation, les prix.
-- **Serif italique** (`fonts/instrument-serif-italic.woff2`) : les noms des produits, les phrases d'accroche, l'origine.
-- **Texte** (police système, 16 px) : accroches, descriptions, statuts.
-
-### Named Rules
-
-**Les centimes en petit.** Un prix s'écrit comme sur une étiquette : les euros en gros, « ,50 € » à 55 %. Le lecteur d'écran lit le montant entier.
+Les libellés secondaires (statut, prix au kilo, accroche dans une liste) sont en 14 px ; le texte courant reste en 16 px.
 
 ## Layout
 
-Mobile d'abord, marge de 16 px. Les rayons se suivent en pleine largeur, séparés par un filet de 2 px ; la barre des rayons reste collée en haut.
+Mobile d'abord, marge de 16 px.
 
-- **Mobile** : cartes en deux colonnes, listes en une colonne.
-- **Dès 600 px** : cartes en trois colonnes, listes en deux ; le produit vedette de la saison prend 2 × 2 cases.
-- **Dès 900 px** : chaque rayon a sa colonne d'étiquette à gauche (17 rem : titre, accroche, grille de prix collante) et ses produits à droite ; les sous-sections de la saison suivent le même principe. Contenu limité à 72 rem.
-- **Dès 1200 px** : cartes en quatre colonnes.
+- **Bandeau d'annonce** (noir, 40 px) : la première offre de saison et sa date, lien vers le rayon.
+- **En-tête** : le nom du site, puis la barre des rayons en pastilles qui défilent. Sur mobile, la ligne du nom remonte et seule la barre reste collée en haut.
+- **Mobile** : cartes en deux colonnes ; listes en une colonne.
+- **Dès 768 px** : le nom et les rayons sur une seule ligne collée ; cartes en trois colonnes ; rayon saisonnier avec la photo bandeau à gauche du titre ; rayons en liste avec titre et grille de prix à gauche (17 rem), produits à droite ; marchés en deux colonnes (liste, carte).
+- **Dès 1100 px** : cartes en quatre colonnes, listes en deux colonnes. Contenu limité à 70 rem.
 
 ## Components
 
-### Étiquette de rayon (signature)
+### Carte produit
 
-Sous la photo de chaque carte : le nom en serif italique sur toute la largeur, puis le format à gauche et le prix en gros à droite (« dès » au-dessus s'il y a plusieurs formats ou une grille), puis « soit 57,89 € le kg » sous un filet fin quand le poids est connu. Cadre encre de 2 px, fond blanc.
+Photo carrée sur fond `surface` (rayon 6 px), puis le nom de la sous-section en petites capitales s'il y en a une, le nom, le prix (« dès » quand les formats n'ont pas le même prix), le statut. L'accroche n'est pas sur la carte fermée : elle ouvre la fiche. « Bientôt épuisé » et « Épuisé » se répètent en étiquette sur la photo ; une carte épuisée a sa photo grisée et passe en fin de rayon.
 
-### Carte
+### Fiche ouverte
 
-Photo carrée cadrée d'encre, étiquette de rayon, accroche, statut, « + Détails » si la fiche a plus à montrer. Ouverte, la carte prend toute la largeur de la grille.
+Un `<details>` natif. Ouverte, la carte prend toute la largeur de la grille, cadrée d'un filet : photo en haut sur mobile, à gauche sur tablette, avec un bouton rond pour refermer. Puis l'accroche, la description, l'origine, les formats (poids, précision, prix, prix au kilo), la date de la saison et « Copier le lien ».
 
 ### Ligne de liste
 
-Pour les rayons `layout: "list"` : vignette de 72 px, nom, accroche, statut à gauche ; prix, prix au kilo et « + Détails » à droite ; filet pointillé entre les lignes.
+Pour les rayons `layout: "list"` : pastille de couleur (44 px) ou vignette, nom et accroche, prix et statut à droite, chevron. « Sur demande » devient une pastille à contour, sans prix en double.
 
-### Vignette sans photo
+### Grille de prix
 
-L'alvéole (hexagone) de la couleur du produit (`color`) sur fond d'alvéoles ; à défaut, le nom du produit en grand, en serif italique.
+Un tableau encadré : en-tête « Prix au pot de 500 g » sur `surface`, une ligne par quantité avec le total à droite et « soit 8,50 € le pot » dessous ; la meilleure ligne sur fond `best` avec l'étiquette « Meilleur prix ».
 
-### Affichette de saison
+### Voir les N autres
 
-Cadre double (2 px plein, puis 1 px à 4 px d'écart) sur fond d'alvéoles miel pâle : le titre en capitales géantes, le nom de la catégorie en serif, la date en pilule groseille.
-
-### Ardoise de prix
-
-La grille dégressive : quantité en serif, prix par pot dessous, pointillés, total en gros ; la meilleure offre sur fond miel.
+Au-delà de 10 cartes, les 8 premières s'affichent, puis un bouton à contour (pleine largeur sur mobile, centré sur tablette) qui déplie les autres. Un lien direct vers une carte cachée déplie la liste.
 
 ### Marchés
 
-Dernier rayon de la page, avec son pictogramme d'étal dans la barre. Chaque marché est une étiquette blanche cadrée d'encre : numéro dans une alvéole d'encre, jour en serif italique, ville en capitales, lien « Ouvrir la carte ». La carte OpenStreetMap est cadrée comme une photo ; les repères reprennent l'alvéole numérotée et une étiquette cadrée, les villes repères (Bordeaux) un simple point. Dès 900 px, l'intro passe dans la colonne d'étiquette et la liste se place à gauche de la carte.
+Liste numérotée (pastille noire, ville, jour, lien « Carte ») et carte OpenStreetMap cadrée d'un filet, avec les repères numérotés et les étiquettes blanches.
 
 ## Do's and Don'ts
 
 ### Do:
 
-- Afficher chaque prix comme une étiquette de rayon, avec le prix au kilo quand il est connu.
 - Garder un mot sur chaque statut.
-- Passer en liste un rayon long ou sans photos.
+- Passer en liste un rayon sans photos.
+- Garder toutes les photos carrées, sur fond `surface`.
 
 ### Don't:
 
-- Pas de texture, de rotation ni d'ombre portée.
-- Pas de rouge ailleurs que sur la date.
-- Pas de troisième police.
+- Pas de deuxième police, pas de capitales géantes, pas de cadre épais.
+- Pas d'ombre portée, sauf sous les boutons et étiquettes posés sur une photo ou une carte.
+- Pas de rouge ailleurs que sur la saison.
 - Pas de photo détourée ni générée : les vraies photos, cadrées en carré.
