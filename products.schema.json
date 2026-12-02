@@ -272,6 +272,10 @@
                 "type": "string",
                 "minLength": 1,
                 "description": "Nom affiché au-dessus des produits (ex. Chocolats)"
+              },
+              "short": {
+                "type": "string",
+                "description": "Nom court pour la barre de navigation ; les sous-sections y remplacent leur catégorie"
               }
             }
           }
@@ -353,6 +357,71 @@
         "group": {
           "type": "string",
           "description": "id de la sous-section (groups) où ranger le produit"
+        },
+        "customizable": {
+          "type": "boolean",
+          "description": "true : produit vendu tel que présenté (ajout rapide), avec dans son volet « Je compose » (les choices) et « J'aimerais autre chose » (prix sur demande)"
+        },
+        "choices": {
+          "type": "array",
+          "description": "Ce que le visiteur choisit dans le volet (le miel d'un coffret, la composition d'un ballotin) ; son choix part dans le message. Un produit à choix n'a pas d'ajout rapide.",
+          "items": {
+            "type": "object",
+            "required": [
+              "label"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Titre du choix (ex. Grand miel) ; seul, sans items ni from, c'est une partie fixe affichée « Inclus » (ex. la tablette)"
+              },
+              "items": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "Options écrites, en pastilles (ex. Truffes)"
+              },
+              "from": {
+                "type": "object",
+                "required": [
+                  "category"
+                ],
+                "additionalProperties": false,
+                "description": "Options tirées d'un rayon, en vignettes photo ; les épuisés sont exclus",
+                "properties": {
+                  "category": {
+                    "type": "string",
+                    "description": "id du rayon (ex. bougies)"
+                  },
+                  "maxPrice": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "Prix maximal en euros (ex. 9)"
+                  }
+                }
+              },
+              "multiple": {
+                "type": "boolean",
+                "description": "true : plusieurs cases, toutes cochées au départ (assortiment) ; sinon un seul choix"
+              },
+              "default": {
+                "type": "string",
+                "description": "Option choisie au départ (ex. Acacia) ; si elle n'est pas dans les options (ex. Bougie à 9 € au hasard), elle est ajoutée en tête. Sans default, le visiteur doit choisir."
+              }
+            },
+            "not": {
+              "required": [
+                "items",
+                "from"
+              ]
+            }
+          }
         },
         "color": {
           "type": "string",

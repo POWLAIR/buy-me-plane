@@ -108,11 +108,22 @@
           <p class="sheet__description" hidden></p>
           <p class="sheet__origin" hidden></p>
           <div class="sheet__tiers" hidden></div>
+          <p class="date sheet__date" hidden></p>
           <fieldset class="sheet__formats" hidden>
             <legend class="sheet__label">Format</legend>
             <div class="formats"></div>
           </fieldset>
-          <p class="date sheet__date" hidden></p>
+          <!-- Produit à composer (un coffret) : tel quel par défaut, ou composé, ou sur mesure. -->
+          <fieldset class="sheet__mode" hidden>
+            <legend class="sheet__label">Composition</legend>
+            <div class="choice__chips">
+              <label class="chip"><input class="chip__input" type="radio" name="sheet-mode" value="standard" checked />Comme présenté</label>
+              <label class="chip"><input class="chip__input" type="radio" name="sheet-mode" value="compose" />Je compose</label>
+              <label class="chip"><input class="chip__input" type="radio" name="sheet-mode" value="custom" />J'aimerais autre chose</label>
+            </div>
+            <p class="sheet__note" hidden>Dites-moi ce que vous aimeriez avec le message : le prix se fixe ensemble.</p>
+          </fieldset>
+          <div class="sheet__choices"></div>
         </div>
         <div class="drawer__foot">
           <div class="stepper" role="group" aria-label="Quantité">
@@ -141,7 +152,6 @@
         <div class="drawer__body cart">
           <p class="cart__empty">Votre panier est vide. Ouvrez un produit pour l'ajouter.</p>
           <div class="cart__groups"></div>
-          <p class="cart__total" hidden></p>
           <div class="cart__message" hidden>
             <label class="sheet__label" for="cart-text">Message à m'envoyer</label>
             <p class="cart__help">Copiez-le et envoyez-le-moi sur Slack ou par message. Rien n'est commandé ni payé sur ce site.</p>
@@ -149,6 +159,7 @@
           </div>
         </div>
         <div class="drawer__foot cart__foot" hidden>
+          <p class="cart__total" hidden></p>
           <button class="button cart__clear" type="button">Vider</button>
           <button class="button button--primary cart__copy" type="button">Copier le message</button>
         </div>

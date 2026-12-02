@@ -14,15 +14,18 @@
       "groups": [
         {
           "id": "coffrets",
-          "name": "Coffrets cadeaux"
+          "name": "Coffrets cadeaux",
+          "short": "Coffrets"
         },
         {
           "id": "chocolats",
-          "name": "Chocolats"
+          "name": "Chocolats",
+          "short": "Chocolats"
         },
         {
           "id": "foie-gras",
-          "name": "Foie gras"
+          "name": "Foie gras",
+          "short": "Foie gras"
         }
       ],
       "products": [
@@ -40,7 +43,69 @@
           "photos": [
             "img/grand-coffret.webp"
           ],
-          "group": "coffrets"
+          "group": "coffrets",
+          "customizable": true,
+          "choices": [
+            {
+              "label": "Grand miel",
+              "from": {
+                "category": "miel"
+              },
+              "default": "Acacia"
+            },
+            {
+              "label": "1er mini miel",
+              "from": {
+                "category": "miel"
+              },
+              "default": "Fleurs"
+            },
+            {
+              "label": "2e mini miel",
+              "from": {
+                "category": "miel"
+              },
+              "default": "Forêt"
+            },
+            {
+              "label": "Bougie, 9 € max",
+              "from": {
+                "category": "bougies",
+                "maxPrice": 9
+              },
+              "default": "Bougie à 9 € au hasard"
+            },
+            {
+              "label": "Tablette de chocolat noir aux amandes"
+            },
+            {
+              "label": "Confiture",
+              "from": {
+                "category": "confitures"
+              },
+              "default": "Abricot"
+            },
+            {
+              "label": "1er sachet de chocolats",
+              "items": [
+                "Truffes",
+                "Orangettes",
+                "Rochers",
+                "Guinettes"
+              ],
+              "default": "Guinettes"
+            },
+            {
+              "label": "2e sachet de chocolats",
+              "items": [
+                "Truffes",
+                "Orangettes",
+                "Rochers",
+                "Guinettes"
+              ],
+              "default": "Orangettes"
+            }
+          ]
         },
         {
           "id": "pochette-cadeau",
@@ -56,7 +121,42 @@
           "photos": [
             "img/pochette-cadeau.webp"
           ],
-          "group": "coffrets"
+          "group": "coffrets",
+          "customizable": true,
+          "choices": [
+            {
+              "label": "1er mini miel",
+              "from": {
+                "category": "miel"
+              },
+              "default": "Fleurs"
+            },
+            {
+              "label": "2e mini miel",
+              "from": {
+                "category": "miel"
+              },
+              "default": "Forêt"
+            },
+            {
+              "label": "Bougie, 9 € max",
+              "from": {
+                "category": "bougies",
+                "maxPrice": 9
+              },
+              "default": "Bougie à 9 € au hasard"
+            },
+            {
+              "label": "Sachet de chocolats, une sorte",
+              "items": [
+                "Truffes",
+                "Orangettes",
+                "Rochers",
+                "Guinettes"
+              ],
+              "default": "Guinettes"
+            }
+          ]
         },
         {
           "id": "ballotin-guinettes",
@@ -98,7 +198,19 @@
               "price": 22.5
             }
           ],
-          "group": "chocolats"
+          "group": "chocolats",
+          "choices": [
+            {
+              "label": "Composition de l'assortiment",
+              "items": [
+                "Truffes",
+                "Orangettes",
+                "Rochers",
+                "Guinettes"
+              ],
+              "multiple": true
+            }
+          ]
         },
         {
           "id": "foie-gras-entier",
@@ -193,14 +305,18 @@
       "id": "confitures",
       "name": "Confitures",
       "short": "Confitures",
-      "layout": "list",
       "intro": "Cuites au chaudron.",
       "products": [
         {
           "id": "confiture-fraise",
           "name": "Fraise",
-          "status": "sur-demande",
-          "color": "#b5172b"
+          "status": "dispo",
+          "color": "#b5172b",
+          "formats": [
+            {
+              "price": 3.9
+            }
+          ]
         },
         {
           "id": "confiture-abricot",
@@ -208,8 +324,13 @@
             "img/confiture-abricot.webp"
           ],
           "name": "Abricot",
-          "status": "sur-demande",
-          "color": "#e98a1e"
+          "status": "dispo",
+          "color": "#e98a1e",
+          "formats": [
+            {
+              "price": 3.9
+            }
+          ]
         }
       ]
     },

@@ -99,6 +99,7 @@ function validGroups(category, seenIds) {
       const idProblem = checkId(group.id, seenIds);
       if (idProblem) problems.push(idProblem);
       if (!isText(group.name)) problems.push('name manquant');
+      if (!isOptionalText(group.short)) problems.push('short invalide');
     }
     if (problems.length) {
       warn(`${category.id}.groups[${i}]`, problems);
@@ -119,6 +120,7 @@ function checkProduct(product, hasTiers, seenIds) {
   for (const key of ['tagline', 'description', 'origin', 'group']) {
     if (!isOptionalText(product[key])) problems.push(`${key} invalide`);
   }
+  if (product.customizable !== undefined && typeof product.customizable !== 'boolean') problems.push('customizable invalide');
   if (product.photos !== undefined && !(Array.isArray(product.photos) && product.photos.every(isText))) {
     problems.push('photos invalide');
   }
@@ -140,6 +142,32 @@ function checkProduct(product, hasTiers, seenIds) {
   });
   return problems;
 }
+
+// Un choix du volet (le miel d'un coffret, la composition d'un ballotin) : une liste
+// écrite (items) ou les produits d'un rayon (from). Sans l'un ni l'autre, c'est une
+// partie fixe, montrée comme incluse (la tablette du grand coffret).
+function checkChoice(choice) {
+  if (!isObject(choice)) return ['pas un objet'];
+  const problems = [];
+  if (!isText(choice.label)) problems.push('label manquant');
+  if (choice.items !== undefined && choice.from !== undefined) problems.push('items ou from, pas les deux');
+  if (choice.items !== undefined && !(Array.isArray(choice.items) && choice.items.length > 0 && choice.items.every(isText))) {
+    problems.push('items doit être une liste de textes');
+  }
+  if (choice.from !== undefined) {
+    if (!isObject(choice.from) || !isText(choice.from.category)) problems.push('from.category manquant');
+    else if (choice.from.maxPrice !== undefined && !isNumber(choice.from.maxPrice)) problems.push('from.maxPrice invalide');
+  }
+  if (choice.multiple !== undefined && typeof choice.multiple !== 'boolean') problems.push('multiple invalide');
+  if (!isOptionalText(choice.default)) problems.push('default invalide');
+  return problems;
+}
+
+// Un produit à plusieurs formats ou à composer s'ouvre pour choisir ; les autres
+// s'ajoutent d'un geste depuis leur carte. Un coffret (customizable) s'ajoute tel quel,
+// ses choix restent dans son volet.
+const hasChoices = (product) => (product.formats?.length ?? 0) > 1
+  || (Boolean(product.choices?.length) && !product.customizable);
 
 function isShownToday(category, today) {
   const { seasonal } = category;
@@ -215,6 +243,9 @@ const PATH_PICTURE = '<rect x="3" y="4" width="18" height="16" rx="2"/><circle c
 const PATH_CALENDAR = '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>';
 const PATH_CHEVRON = '<path d="M6 9l6 6 6-6"/>';
 const PATH_EXTERNAL = '<path d="M7 17L17 7M8 7h9v9"/>';
+const PATH_PLUS = '<path d="M12 5v14M5 12h14"/>';
+const PATH_CHECK = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
+const PATH_SPARKLE = '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>';
 
 function fillDate(element, label) {
   if (!isText(label)) return;
@@ -246,7 +277,7 @@ function renderMedia(product, eager, layout, decorative = false) {
   const photo = product.photos?.[0];
   if (photo) {
     const alt = isText(product.tagline) ? `${product.name}, ${product.tagline}` : product.name;
-    const sizes = layout === 'list' ? '3rem' : layout === 'sheet' ? '(min-width: 480px) 28rem, 100vw' : '(min-width: 768px) 30vw, 50vw';
+    const sizes = { list: '3rem', tile: '5rem', sheet: '(min-width: 480px) 28rem, 100vw' }[layout] ?? '(min-width: 768px) 30vw, 50vw';
     return photoElement(photo, decorative ? '' : alt, eager, sizes);
   }
   // Sans photo : un pot de la couleur du produit (un miel, une confiture),
@@ -261,7 +292,7 @@ function renderMedia(product, eager, layout, decorative = false) {
   const tile = make('span', 'placeholder');
   tile.setAttribute('aria-hidden', 'true');
   tile.append(svg(PATH_PICTURE));
-  if (layout !== 'list') tile.append(make('span', '', 'Photo à venir'));
+  if (layout !== 'list' && layout !== 'tile') tile.append(make('span', '', 'Photo à venir'));
   return tile;
 }
 
@@ -285,7 +316,8 @@ function formatText(format) {
 
 // Tous les produits affichés, par id : la carte, le volet et le panier y puisent.
 const catalog = new Map();
-const categoryOrder = [];
+// Les sections du panier et du message, dans l'ordre de la page : { key, title, category }.
+const cartSections = [];
 
 function renderProduct(product, ctx) {
   const card = cloneTemplate('tpl-product');
@@ -302,13 +334,38 @@ function renderProduct(product, ctx) {
   setText(card.querySelector('.product__tagline'), product.tagline);
   renderPrice(card.querySelector('.product__price'), product, ctx.unitPrice);
   const status = card.querySelector('.status');
-  status.textContent = STATUS_LABELS[product.status];
+  setText(status, statusLabel(product));
   status.classList.add(`status--${product.status}`);
 
   // Le clic ouvre le volet du produit, d'où on l'ajoute au panier.
   card.querySelector('.product__summary').addEventListener('click', () => openProduct(product.id));
+  if (ctx.layout === 'cards' && product.status !== 'epuise' && !hasChoices(product)) {
+    card.classList.add('product--quick');
+    card.append(quickAddButton(product));
+  }
   return card;
 }
+
+// « Dispo » est l'état normal : seuls les autres statuts s'affichent.
+function statusLabel(product) {
+  return product.status === 'dispo' ? '' : STATUS_LABELS[product.status];
+}
+
+// Ajout rapide : le « + » de la carte ajoute une unité sans ouvrir le volet.
+function quickAddButton(product) {
+  const button = make('button', 'product__add');
+  button.type = 'button';
+  button.setAttribute('aria-label', `Ajouter ${product.name} au panier`);
+  button.append(svg(PATH_PLUS), svg(PATH_CHECK));
+  button.addEventListener('click', () => {
+    addToCart(product.id, 0, 1);
+    button.classList.add('product__add--done');
+    clearTimeout(quickAddButton.timers.get(button));
+    quickAddButton.timers.set(button, setTimeout(() => button.classList.remove('product__add--done'), 1200));
+  });
+  return button;
+}
+quickAddButton.timers = new Map();
 
 function renderTiers(category, products) {
   const unit = isText(category.unit) ? category.unit.trim() : 'unité';
@@ -384,7 +441,11 @@ function renderCategory(category, products, groups, imageBudget) {
     tiers.append(tiersTable);
     tiers.hidden = false;
   }
-  categoryOrder.push(category.id);
+  // Le panier et le message suivent les sous-sections (Coffrets, Chocolats…), sauf dans
+  // un rayon à grille de prix, où les variétés se mélangent.
+  const splitCart = groups.length > 0 && !category.priceTiers;
+  if (splitCart) for (const g of groups) cartSections.push({ key: `${category.id}/${g.id}`, title: g.name, category });
+  cartSections.push({ key: category.id, title: category.name, category });
 
   // Les sous-sections ne coupent plus la grille : leur nom passe au-dessus de chaque
   // produit, et les produits suivent l'ordre des sous-sections.
@@ -403,10 +464,23 @@ function renderCategory(category, products, groups, imageBudget) {
       layout,
       kicker: groupName.get(product.group),
       date: category.seasonal?.label,
+      cartKey: splitCart && groupName.has(product.group) ? `${category.id}/${product.group}` : category.id,
     };
     catalog.set(product.id, ctx);
-    return renderProduct(product, ctx);
+    const card = renderProduct(product, ctx);
+    if (groupName.has(product.group)) card.dataset.group = product.group;
+    return card;
   });
+  // Chaque sous-section a son ancre (#chocolats) en tête de sa première carte.
+  const anchored = new Set();
+  for (const card of cards) {
+    const { group } = card.dataset;
+    if (!group || anchored.has(group)) continue;
+    anchored.add(group);
+    const anchor = make('span', 'anchor');
+    anchor.id = group;
+    card.prepend(anchor);
+  }
 
   const list = section.querySelector('.category__products');
   list.id = `${category.id}-produits`;
@@ -549,6 +623,137 @@ function renderSheetFormats(fieldset, entry) {
   });
 }
 
+const isFixed = (choice) => choice.items === undefined && choice.from === undefined;
+
+// Les options d'un choix : une liste écrite (Truffes…) ou les produits d'un rayon
+// (les miels, les bougies à 9 € au plus), sans les épuisés.
+function choiceItems(choice) {
+  if (isFixed(choice)) return [];
+  const items = [];
+  if (choice.items) items.push(...choice.items.map((name) => ({ name, product: null })));
+  else {
+    const { category, maxPrice } = choice.from;
+    for (const entry of catalog.values()) {
+      if (entry.category.id !== category || entry.product.status === 'epuise') continue;
+      const price = cardPrice(entry.product, entry.unitPrice)?.value;
+      if (maxPrice !== undefined && !(price <= maxPrice)) continue;
+      items.push({ name: entry.product.name, product: entry.product });
+    }
+  }
+  // Un default hors des options (« Bougie à 9 € au hasard ») passe en tête.
+  if (isText(choice.default) && !items.some((item) => item.name === choice.default)) {
+    items.unshift({ name: choice.default, product: null });
+  }
+  return items;
+}
+
+// Vignette d'une option sans produit, parmi des vignettes photo.
+function anyTile() {
+  const tile = make('span', 'placeholder');
+  tile.setAttribute('aria-hidden', 'true');
+  tile.append(svg(PATH_SPARKLE));
+  return tile;
+}
+
+// Chaque choix est une partie repliable : son titre montre ce qui est choisi, et on
+// la déplie pour changer (vignettes photo pour des produits, pastilles pour une liste
+// écrite). Un assortiment (multiple) part tout coché ; un choix simple part de son
+// default, ou de rien, et reste alors déplié. Une partie fixe s'affiche « Inclus ».
+function renderSheetChoices(box, product) {
+  box.replaceChildren();
+  if (product.status === 'epuise') return;
+  const choices = product.choices ?? [];
+  choices.forEach((choice, i) => {
+    if (isFixed(choice)) {
+      const row = make('div', 'choice choice--fixed');
+      row.append(make('span', 'choice__label', choice.label), make('span', 'choice__value', 'Inclus'));
+      box.append(row);
+      return;
+    }
+    const items = choiceItems(choice);
+    if (!items.length) return;
+    const tiles = !choice.items;
+    const part = make('details', 'choice');
+    part.dataset.label = choice.label;
+    const head = make('summary', 'choice__head');
+    head.append(make('span', 'choice__label', choice.label), make('span', 'choice__value'), svg(PATH_CHEVRON));
+    const fieldset = make('fieldset', 'choice__body');
+    fieldset.append(make('legend', 'visually-hidden', choice.label));
+    const list = make('div', tiles ? 'choice__tiles' : 'choice__chips');
+    for (const item of items) {
+      const option = make('label', tiles ? 'tile' : 'chip');
+      const input = document.createElement('input');
+      input.type = choice.multiple ? 'checkbox' : 'radio';
+      input.name = `sheet-choice-${i}`;
+      input.value = item.name;
+      input.checked = choice.multiple || item.name === choice.default;
+      input.className = tiles ? 'tile__input' : 'chip__input';
+      option.append(input);
+      if (tiles) option.append(item.product ? renderMedia(item.product, false, 'tile', true) : anyTile());
+      option.append(make('span', tiles ? 'tile__name' : '', item.name));
+      list.append(option);
+    }
+    fieldset.append(list);
+    part.append(head, fieldset);
+    // Seul choix du produit, ou rien de coché : la partie reste ouverte.
+    part.open = choices.length === 1 || !part.querySelector(':checked');
+    box.append(part);
+  });
+  syncChoiceValues(box);
+}
+
+// Le titre de chaque partie repliée reprend ce qui est coché.
+function syncChoiceValues(box) {
+  for (const part of box.querySelectorAll('details.choice')) {
+    const names = [...part.querySelectorAll(':checked')].map((input) => input.value);
+    const value = part.querySelector('.choice__value');
+    value.textContent = names.length ? names.join(', ') : 'À choisir';
+    value.classList.toggle('choice__value--todo', !names.length);
+  }
+}
+
+// Ce qui est coché, choix par choix, dans l'ordre de product.choices.
+function sheetPicks(drawer, product) {
+  if (!product.choices?.length) return undefined;
+  return product.choices.map((choice, i) =>
+    [...drawer.querySelectorAll(`input[name="sheet-choice-${i}"]:checked`)].map((input) => input.value));
+}
+
+// Mode d'un produit à composer : standard (tel que présenté), compose (ses choix)
+// ou custom (« J'aimerais autre chose », prix sur demande). Sans customizable, un
+// produit à choix se compose toujours (le ballotin assortiment).
+function sheetMode(drawer, product) {
+  if (!product.customizable) return product.choices?.length ? 'compose' : 'standard';
+  return drawer.querySelector('input[name="sheet-mode"]:checked')?.value ?? 'standard';
+}
+
+function applyMode(drawer, entry) {
+  const { product } = entry;
+  const mode = sheetMode(drawer, product);
+  drawer.querySelector('.sheet__choices').hidden = mode !== 'compose';
+  drawer.querySelector('.sheet__note').hidden = mode !== 'custom';
+  const price = drawer.querySelector('.sheet__price');
+  price.replaceChildren();
+  price.className = 'sheet__price';
+  if (mode === 'custom') {
+    price.textContent = 'Prix sur demande';
+    price.classList.add('product__price--ask');
+  } else renderPrice(price, product, entry.unitPrice);
+  syncAddButton(drawer, product);
+}
+
+function syncAddButton(drawer, product) {
+  const soldOut = product.status === 'epuise';
+  // Le premier choix affiché où rien n'est coché bloque l'ajout, et le bouton le nomme.
+  const choices = drawer.querySelector('.sheet__choices');
+  const missing = choices.hidden ? null : [...choices.querySelectorAll('details.choice')].find((part) => !part.querySelector(':checked'));
+  const add = drawer.querySelector('.sheet__add');
+  add.disabled = soldOut || Boolean(missing);
+  add.textContent = soldOut
+    ? 'Épuisé pour le moment'
+    : missing ? `À choisir : ${missing.dataset.label}` : 'Ajouter au panier';
+}
+
 function openProduct(id) {
   const entry = catalog.get(id);
   if (!entry) return;
@@ -561,12 +766,8 @@ function openProduct(id) {
   media.replaceChildren(renderMedia(product, true, 'sheet'));
   setText(drawer.querySelector('.sheet__kicker'), entry.kicker);
   drawer.querySelector('.sheet__name').textContent = product.name;
-  const price = drawer.querySelector('.sheet__price');
-  price.replaceChildren();
-  price.className = 'sheet__price';
-  renderPrice(price, product, entry.unitPrice);
   const status = drawer.querySelector('.sheet__line .status');
-  status.textContent = STATUS_LABELS[product.status];
+  setText(status, statusLabel(product));
   status.className = `status status--${product.status}`;
 
   setText(drawer.querySelector('.sheet__lead'), product.tagline);
@@ -576,16 +777,17 @@ function openProduct(id) {
   tiers.replaceChildren();
   if (entry.tiers) tiers.append(entry.tiers.cloneNode(true));
   tiers.hidden = !entry.tiers;
-  renderSheetFormats(drawer.querySelector('.sheet__formats'), entry);
   const date = drawer.querySelector('.sheet__date');
   date.hidden = true;
   fillDate(date, entry.date);
+  renderSheetFormats(drawer.querySelector('.sheet__formats'), entry);
+  const mode = drawer.querySelector('.sheet__mode');
+  mode.hidden = !product.customizable || product.status === 'epuise';
+  mode.querySelector('input[value="standard"]').checked = true;
+  renderSheetChoices(drawer.querySelector('.sheet__choices'), product);
 
-  const soldOut = product.status === 'epuise';
-  const add = drawer.querySelector('.sheet__add');
-  add.disabled = soldOut;
-  add.textContent = soldOut ? 'Épuisé pour le moment' : 'Ajouter au panier';
-  drawer.querySelector('.stepper').hidden = soldOut;
+  applyMode(drawer, entry);
+  drawer.querySelector('.stepper').hidden = product.status === 'epuise';
   setStepper(1);
 
   drawer.querySelector('.drawer__body').scrollTop = 0;
@@ -598,9 +800,17 @@ function setupProductDrawer() {
   for (const button of drawer.querySelectorAll('[data-step]')) {
     button.addEventListener('click', () => setStepper(sheet.qty + Number(button.dataset.step)));
   }
+  drawer.querySelector('.sheet__mode').addEventListener('change', () => applyMode(drawer, catalog.get(sheet.id)));
+  drawer.querySelector('.sheet__choices').addEventListener('change', (event) => {
+    syncChoiceValues(event.currentTarget);
+    syncAddButton(drawer, catalog.get(sheet.id).product);
+  });
   drawer.querySelector('.sheet__add').addEventListener('click', () => {
     const checked = drawer.querySelector('input[name="sheet-format"]:checked');
-    addToCart(sheet.id, checked ? Number(checked.value) : 0, sheet.qty);
+    const { product } = catalog.get(sheet.id);
+    const mode = sheetMode(drawer, product);
+    const extra = mode === 'custom' ? { custom: true } : mode === 'compose' ? { picks: sheetPicks(drawer, product) } : {};
+    addToCart(sheet.id, checked ? Number(checked.value) : 0, sheet.qty, extra);
     closeDrawer(drawer);
   });
   // Un lien vers une fiche (#miel-acacia) ouvre son volet ; une fois refermé,
@@ -631,8 +841,24 @@ function loadCart() {
     if (!entry || entry.product.status === 'epuise') return false;
     if (!Number.isInteger(item.qty) || item.qty < 1) return false;
     const count = entry.product.formats?.length ?? 0;
-    return Number.isInteger(item.format) && item.format >= 0 && (item.format < count || item.format === 0);
+    if (!Number.isInteger(item.format) || item.format < 0 || (item.format >= count && item.format !== 0)) return false;
+    // Un coffret sans picks est tel que présenté ; « autre chose » n'a pas de picks.
+    const { choices, customizable } = entry.product;
+    if (item.custom !== true || !customizable) delete item.custom;
+    if (!choices?.length || item.custom || (customizable && !Array.isArray(item.picks))) delete item.picks;
+    else item.picks = choices.map((choice, i) => keptPick(choice, Array.isArray(item.picks) ? item.picks[i] : undefined));
+    return true;
   });
+}
+
+// Un choix enregistré qui n'est plus proposé (une bougie épuisée…) redevient à faire ;
+// un assortiment repart alors de tout ce qui reste.
+function keptPick(choice, saved) {
+  const names = choiceItems(choice).map((item) => item.name);
+  const kept = Array.isArray(saved) ? names.filter((name) => saved.includes(name)) : [];
+  if (choice.multiple) return kept.length ? kept : names;
+  if (kept.length) return kept.slice(0, 1);
+  return names.includes(choice.default) ? [choice.default] : [];
 }
 
 function saveCart() {
@@ -643,10 +869,15 @@ function saveCart() {
   }
 }
 
-function addToCart(id, format, qty) {
-  const line = cart.find((item) => item.id === id && item.format === format);
+const samePicks = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+
+// extra : { picks } pour un produit composé, { custom: true } pour « J'aimerais autre chose ».
+function addToCart(id, format, qty, extra = {}) {
+  const { picks, custom } = extra;
+  const line = cart.find((item) => item.id === id && item.format === format
+    && samePicks(item.picks, picks) && Boolean(item.custom) === Boolean(custom));
   if (line) line.qty = Math.min(MAX_QTY, line.qty + qty);
-  else cart.push({ id, format, qty });
+  else cart.push({ id, format, qty, ...(picks && { picks }), ...(custom && { custom: true }) });
   saveCart();
   renderCart();
   const entry = catalog.get(id);
@@ -676,23 +907,23 @@ function tierCost(tiers, n) {
   return roundCents(best[n]);
 }
 
-// Regroupe les lignes par rayon, dans l'ordre de la page, et calcule les prix.
+// Regroupe les lignes par rayon ou sous-section, dans l'ordre de la page, et calcule les prix.
 // Dans un rayon avec grille, les variétés se mélangent : la grille s'applique au total.
 function computeCart() {
-  const groups = categoryOrder
-    .map((categoryId) => {
+  const groups = cartSections
+    .map((section) => {
       const lines = cart
         .map((item) => ({ item, entry: catalog.get(item.id) }))
-        .filter(({ entry }) => entry.category.id === categoryId)
+        .filter(({ entry }) => entry.cartKey === section.key)
         .map(({ item, entry }) => {
           const format = entry.product.formats?.[item.format];
-          const onRequest = entry.product.status === 'sur-demande';
+          const onRequest = entry.product.status === 'sur-demande' || Boolean(item.custom);
           const pooled = !onRequest && Boolean(entry.category.priceTiers) && !isNumber(format?.price);
           const unit = onRequest ? null : format?.price ?? null;
           return { item, entry, format, pooled, total: isNumber(unit) ? roundCents(unit * item.qty) : null };
         });
       if (!lines.length) return null;
-      const category = lines[0].entry.category;
+      const { category, title } = section;
       const pooledCount = lines.filter((line) => line.pooled).reduce((sum, line) => sum + line.item.qty, 0);
       let pool = null;
       if (pooledCount) {
@@ -703,7 +934,7 @@ function computeCart() {
         pool = { count: pooledCount, unit, total, free };
       }
       const subtotal = lines.reduce((sum, line) => sum + (line.total ?? 0), 0) + (pool?.total ?? 0);
-      return { category, lines, pool, subtotal: roundCents(subtotal) };
+      return { category, title, lines, pool, subtotal: roundCents(subtotal) };
     })
     .filter(Boolean);
   const total = roundCents(groups.reduce((sum, group) => sum + group.subtotal, 0));
@@ -717,17 +948,30 @@ function lineName(line) {
   return detail ? `${line.entry.product.name}, ${detail}` : line.entry.product.name;
 }
 
+// Les choix d'une ligne : [{ label, names }], « à choisir » quand rien n'est coché.
+function linePicks(line) {
+  const { choices, customizable } = line.entry.product;
+  if (line.item.custom) return [{ label: 'Composition', text: "J'aimerais autre chose, on en parle" }];
+  if (customizable && !line.item.picks) return [{ label: 'Composition', text: 'Comme présenté' }];
+  if (!choices?.length || !line.item.picks) return [];
+  return choices
+    .map((choice, i) => ({ label: choice.label, names: line.item.picks[i] ?? [], offered: choiceItems(choice).length > 0 }))
+    .filter((pick) => pick.names.length || pick.offered)
+    .map(({ label, names }) => ({ label, text: names.length ? names.join(', ') : 'à choisir' }));
+}
+
 function cartMessage(summary) {
   const out = ['Bonjour Paul, je voudrais commander :'];
   for (const group of summary.groups) {
     out.push('');
     out.push(group.pool
-      ? `${group.category.name} : ${group.pool.count} ${plural(group.pool.unit, group.pool.count)} pour ${money.format(group.pool.total)}`
-      : group.category.name);
+      ? `${group.title} : ${group.pool.count} ${plural(group.pool.unit, group.pool.count)} pour ${money.format(group.pool.total)}`
+      : group.title);
     for (const line of group.lines) {
       let text = `- ${lineName(line)} × ${line.item.qty}`;
       if (!line.pooled) text += ` : ${line.total === null ? 'prix sur demande' : money.format(line.total)}`;
       out.push(text);
+      for (const pick of linePicks(line)) out.push(`    · ${pick.label} : ${pick.text}`);
     }
   }
   out.push('');
@@ -740,7 +984,7 @@ function cartLine(line) {
   const row = make('li', 'cart-line');
   const text = make('span', 'cart-line__text');
   text.append(make('span', 'cart-line__name', line.entry.product.name));
-  const detail = formatText(line.format);
+  const detail = [formatText(line.format), ...linePicks(line).map((pick) => pick.text)].filter(Boolean).join(' · ');
   if (detail) text.append(make('span', 'cart-line__detail', detail));
   row.append(text);
 
@@ -800,7 +1044,7 @@ function renderCart() {
   groups.replaceChildren();
   for (const group of summary.groups) {
     const block = make('section', 'cart-group');
-    block.append(make('h3', 'cart-group__title', group.category.name));
+    block.append(make('h3', 'cart-group__title', group.title));
     const list = make('ul', 'cart-group__lines');
     list.append(...group.lines.map(cartLine));
     block.append(list);
@@ -991,7 +1235,8 @@ function renderMarkets(markets) {
 
 // --- Navigation ------------------------------------------------------------------
 
-// entries : [{ id, label }], dans l'ordre de la page.
+// entries : [{ id, label, targets }], dans l'ordre de la page ; targets sont les
+// éléments qui, à l'écran, rendent la pastille courante.
 function renderNav(entries) {
   const nav = document.getElementById('nav');
   const links = entries.map((entry) => {
@@ -1006,13 +1251,13 @@ function renderNav(entries) {
 // La barre des rayons indique le rayon en cours de lecture.
 function watchScroll(entries, links) {
   if (!('IntersectionObserver' in window)) return;
-  const byId = new Map(entries.map((entry, i) => [entry.id, links[i]]));
+  const byTarget = new Map(entries.flatMap((entry, i) => entry.targets.map((target) => [target, links[i]])));
   const current = new IntersectionObserver(
     (observed) => {
       for (const entry of observed) {
         if (!entry.isIntersecting) continue;
         for (const link of links) link.removeAttribute('aria-current');
-        const link = byId.get(entry.target.id);
+        const link = byTarget.get(entry.target);
         if (!link) continue;
         link.setAttribute('aria-current', 'true');
         // Sur mobile, la pastille du rayon en cours reste visible dans la barre.
@@ -1023,10 +1268,7 @@ function watchScroll(entries, links) {
     },
     { rootMargin: '-35% 0px -60% 0px' },
   );
-  for (const { id } of entries) {
-    const section = document.getElementById(id);
-    if (section) current.observe(section);
-  }
+  for (const target of byTarget.keys()) current.observe(target);
 }
 
 // Bandeau du haut de page : la première offre de saison et sa date limite.
@@ -1037,6 +1279,12 @@ function renderAnnounce(category) {
   bar.textContent = `${isText(title) ? title : 'Offre de saison'} · ${date}`;
   bar.href = `#${category.id}`;
   bar.hidden = false;
+  // Le bandeau reste collé en haut, la barre des rayons juste dessous : sa hauteur
+  // (une ou deux lignes selon l'écran) décale la barre et les ancres.
+  const root = document.documentElement;
+  const update = () => root.style.setProperty('--announce-h', `${bar.offsetHeight}px`);
+  update();
+  if ('ResizeObserver' in window) new ResizeObserver(update).observe(bar);
 }
 
 function prepareCategories(data, today) {
@@ -1066,6 +1314,16 @@ function prepareCategories(data, today) {
         warn(`${product.id}.color`, ['doit être au format #rrggbb']);
         delete product.color;
       }
+      if (product.choices !== undefined && !Array.isArray(product.choices)) {
+        warn(`${product.id}.choices`, ['doit être une liste']);
+        delete product.choices;
+      }
+      // Un choix mal écrit est ignoré seul, le produit reste.
+      product.choices = product.choices?.filter((choice, k) => {
+        const choiceProblems = checkChoice(choice);
+        if (choiceProblems.length) warn(`${product.id}.choices[${k}]`, choiceProblems);
+        return !choiceProblems.length;
+      });
       return true;
     });
     // Les épuisés restent visibles, en fin de catégorie (tri stable).
@@ -1123,14 +1381,18 @@ async function main() {
   const firstSeason = prepared.find(({ category }) => category.seasonal);
   if (firstSeason) renderAnnounce(firstSeason.category);
 
-  const navEntries = prepared.map(({ category }) => ({
-    id: category.id,
-    label: category.short ?? category.name,
-  }));
+  // Un rayon à sous-sections (Coffrets, Chocolats, Foie gras) les montre à sa place.
+  const navEntries = prepared.flatMap(({ category, groups }) => {
+    const section = document.getElementById(category.id);
+    const parts = groups
+      .map((g) => ({ id: g.id, label: g.short ?? g.name, targets: [...section.querySelectorAll(`[data-group="${g.id}"]`)] }))
+      .filter((part) => part.targets.length);
+    return parts.length ? parts : [{ id: category.id, label: category.short ?? category.name, targets: [section] }];
+  });
   const markets = renderMarkets(data.markets);
   if (markets) {
     permanent.append(markets);
-    navEntries.push({ id: markets.id, label: 'Marchés' });
+    navEntries.push({ id: markets.id, label: 'Marchés', targets: [markets] });
   }
   renderNav(navEntries);
   setupProductDrawer();
