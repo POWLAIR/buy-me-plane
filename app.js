@@ -163,11 +163,9 @@ function checkChoice(choice) {
   return problems;
 }
 
-// Un produit à plusieurs formats ou à composer s'ouvre pour choisir ; les autres
-// s'ajoutent d'un geste depuis leur carte. Un coffret (customizable) s'ajoute tel quel,
-// ses choix restent dans son volet.
-const hasChoices = (product) => (product.formats?.length ?? 0) > 1
-  || (Boolean(product.choices?.length) && !product.customizable);
+// Un produit à plusieurs formats ou à composer (un ballotin, un coffret) s'ouvre pour
+// choisir ; les autres s'ajoutent d'un geste depuis leur carte.
+const hasChoices = (product) => (product.formats?.length ?? 0) > 1 || Boolean(product.choices?.length);
 
 function isShownToday(category, today) {
   const { seasonal } = category;
@@ -245,6 +243,7 @@ const PATH_CHEVRON = '<path d="M6 9l6 6 6-6"/>';
 const PATH_EXTERNAL = '<path d="M7 17L17 7M8 7h9v9"/>';
 const PATH_PLUS = '<path d="M12 5v14M5 12h14"/>';
 const PATH_CHECK = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
+const PATH_OPTIONS = '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>';
 const PATH_SPARKLE = '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>';
 
 function fillDate(element, label) {
@@ -339,11 +338,19 @@ function renderProduct(product, ctx) {
 
   // Le clic ouvre le volet du produit, d'où on l'ajoute au panier.
   card.querySelector('.product__summary').addEventListener('click', () => openProduct(product.id));
-  if (ctx.layout === 'cards' && product.status !== 'epuise' && !hasChoices(product)) {
+  if (ctx.layout === 'cards' && product.status !== 'epuise') {
     card.classList.add('product--quick');
-    card.append(quickAddButton(product));
+    card.append(hasChoices(product) ? optionsBadge() : quickAddButton(product));
   }
   return card;
+}
+
+// À la place du « + », une icône signale un choix à faire : le clic traverse jusqu'à
+// la carte, qui ouvre le volet.
+function optionsBadge() {
+  const badge = svg(PATH_OPTIONS);
+  badge.classList.add('product__add', 'product__add--options');
+  return badge;
 }
 
 // « Dispo » est l'état normal : seuls les autres statuts s'affichent.

@@ -360,7 +360,7 @@
         },
         "customizable": {
           "type": "boolean",
-          "description": "true : produit vendu tel que présenté (ajout rapide), avec dans son volet « Je compose » (les choices) et « J'aimerais autre chose » (prix sur demande)"
+          "description": "true : produit vendu tel que présenté par défaut, avec dans son volet « Je compose » (les choices) et « J'aimerais autre chose » (prix sur demande)"
         },
         "choices": {
           "type": "array",

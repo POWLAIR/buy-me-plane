@@ -34,7 +34,7 @@
           "name": "Grand coffret",
           "status": "dispo",
           "tagline": "Miels, chocolats, confiture et bougie",
-          "description": "Un miel d'acacia, deux mini miels (fleurs et forêt), une bougie 100 % cire d'abeille, une tablette de chocolat noir aux amandes, une confiture d'abricot, 10 guinettes et 20 orangettes.",
+          "description": "Un miel d'acacia, deux mini miels (été et forêt), une bougie 100 % cire d'abeille, une tablette de chocolat noir aux amandes, une confiture d'abricot, 10 guinettes et 20 orangettes.",
           "formats": [
             {
               "price": 38
@@ -58,7 +58,7 @@
               "from": {
                 "category": "miel"
               },
-              "default": "Fleurs"
+              "default": "Été"
             },
             {
               "label": "2e mini miel",
@@ -129,7 +129,7 @@
               "from": {
                 "category": "miel"
               },
-              "default": "Fleurs"
+              "default": "Été"
             },
             {
               "label": "2e mini miel",
@@ -259,6 +259,9 @@
       "products": [
         {
           "id": "miel-acacia",
+          "photos": [
+            "img/miel-acacia.webp"
+          ],
           "name": "Acacia",
           "status": "dispo",
           "tagline": "Doux, liquide",
@@ -272,7 +275,10 @@
         },
         {
           "id": "miel-fleurs",
-          "name": "Fleurs",
+          "photos": [
+            "img/miel-fleurs.webp"
+          ],
+          "name": "Été",
           "status": "dispo",
           "tagline": "Fruité, cristallisé",
           "formats": [
@@ -309,6 +315,9 @@
       "products": [
         {
           "id": "confiture-fraise",
+          "photos": [
+            "img/confiture-fraise.webp"
+          ],
           "name": "Fraise",
           "status": "dispo",
           "color": "#b5172b",
