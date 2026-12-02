@@ -3,14 +3,62 @@
   "categories": [
     {
       "id": "chocolats-noel",
-      "name": "Chocolats artisanaux",
-      "short": "Chocolats",
+      "name": "Coffrets, chocolats et foie gras",
+      "short": "Noël",
       "seasonal": {
         "until": "2026-12-11",
         "title": "Édition Noël",
         "label": "Commandes jusqu'au 11 décembre"
       },
+      "groups": [
+        {
+          "id": "coffrets",
+          "name": "Coffrets cadeaux"
+        },
+        {
+          "id": "chocolats",
+          "name": "Chocolats",
+          "photo": "img/ballotins.webp",
+          "intro": "Ballotins dorés, noués d'un ruban."
+        },
+        {
+          "id": "foie-gras",
+          "name": "Foie gras"
+        }
+      ],
       "products": [
+        {
+          "id": "grand-coffret",
+          "name": "Grand coffret",
+          "status": "dispo",
+          "tagline": "Miels, chocolats, confiture et bougie",
+          "description": "Un miel d'acacia, deux mini miels (fleurs et forêt), une bougie 100 % cire d'abeille, une tablette de chocolat noir aux amandes, une confiture d'abricot, 10 guinettes et 20 orangettes.",
+          "formats": [
+            {
+              "price": 38
+            }
+          ],
+          "photos": [
+            "img/grand-coffret.webp"
+          ],
+          "group": "coffrets"
+        },
+        {
+          "id": "pochette-cadeau",
+          "name": "Pochette cadeau",
+          "status": "dispo",
+          "tagline": "Deux mini miels, guinettes et bougie",
+          "description": "Deux mini miels, 10 guinettes et une bougie 100 % cire d'abeille, dans une pochette cadeau.",
+          "formats": [
+            {
+              "price": 20
+            }
+          ],
+          "photos": [
+            "img/pochette-cadeau.webp"
+          ],
+          "group": "coffrets"
+        },
         {
           "id": "ballotin-guinettes",
           "photos": [
@@ -30,12 +78,13 @@
               "price": 25,
               "label": "20-22 guinettes"
             }
-          ]
+          ],
+          "group": "chocolats"
         },
         {
           "id": "ballotin-assortiment",
           "photos": [
-            "img/ballotin-assortiment.webp"
+            "img/ballotin-assortiment-contenu.webp"
           ],
           "name": "Ballotin assortiment",
           "status": "dispo",
@@ -49,7 +98,21 @@
               "weightG": 500,
               "price": 22.5
             }
-          ]
+          ],
+          "group": "chocolats"
+        },
+        {
+          "id": "foie-gras-entier",
+          "name": "Foie gras entier",
+          "status": "dispo",
+          "tagline": "Entier, 300 g",
+          "formats": [
+            {
+              "weightG": 300,
+              "price": 29
+            }
+          ],
+          "group": "foie-gras"
         }
       ]
     },
@@ -119,6 +182,26 @@
       ]
     },
     {
+      "id": "confitures",
+      "name": "Confitures",
+      "short": "Confitures",
+      "intro": "Cuites au chaudron.",
+      "products": [
+        {
+          "id": "confiture-fraise",
+          "name": "Fraise",
+          "status": "sur-demande",
+          "tagline": "Confiture cuite au chaudron"
+        },
+        {
+          "id": "confiture-abricot",
+          "name": "Abricot",
+          "status": "sur-demande",
+          "tagline": "Confiture cuite au chaudron"
+        }
+      ]
+    },
+    {
       "id": "bougies",
       "name": "Bougies à la cire d'abeille",
       "short": "Bougies",
@@ -152,6 +235,20 @@
           ]
         },
         {
+          "id": "bougie-boule-nid",
+          "name": "Boule nid",
+          "status": "dispo",
+          "tagline": "Boule à alvéoles",
+          "formats": [
+            {
+              "price": 9
+            }
+          ],
+          "photos": [
+            "img/bougie-boule-nid.webp"
+          ]
+        },
+        {
           "id": "bougie-grand-sapin-lettre",
           "name": "Grand sapin lettre",
           "status": "dispo",
@@ -180,17 +277,17 @@
           ]
         },
         {
-          "id": "bougie-boule-nid",
-          "name": "Boule nid",
+          "id": "bougie-corde",
+          "name": "Corde",
           "status": "dispo",
-          "tagline": "Boule à alvéoles",
+          "tagline": "Cylindre tressé",
           "formats": [
             {
-              "price": 9
+              "price": 7.5
             }
           ],
           "photos": [
-            "img/bougie-boule-nid.webp"
+            "img/bougie-corde.webp"
           ]
         },
         {
@@ -216,6 +313,9 @@
             {
               "price": 7.5
             }
+          ],
+          "photos": [
+            "img/bougie-fougere.webp"
           ]
         },
         {
@@ -233,6 +333,20 @@
           ]
         },
         {
+          "id": "bougie-petit-sapin-lettre",
+          "name": "Petit sapin lettre",
+          "status": "dispo",
+          "tagline": "Sapin, petit modèle",
+          "formats": [
+            {
+              "price": 6.5
+            }
+          ],
+          "photos": [
+            "img/bougie-petit-sapin-lettre.webp"
+          ]
+        },
+        {
           "id": "bougie-sapin-cadeau",
           "name": "Sapin cadeau",
           "status": "dispo",
@@ -247,17 +361,31 @@
           ]
         },
         {
-          "id": "bougie-petit-sapin-lettre",
-          "name": "Petit sapin lettre",
+          "id": "bougie-cube-abeille",
+          "name": "Cube abeille",
           "status": "dispo",
-          "tagline": "Sapin, petit modèle",
+          "tagline": "Cube à alvéoles",
           "formats": [
             {
-              "price": 6.5
+              "price": 6
             }
           ],
           "photos": [
-            "img/bougie-petit-sapin-lettre.webp"
+            "img/bougie-cube-abeille.webp"
+          ]
+        },
+        {
+          "id": "bougie-grande-perle",
+          "name": "Grande perle",
+          "status": "dispo",
+          "tagline": "Cylindre perlé, grand modèle",
+          "formats": [
+            {
+              "price": 5
+            }
+          ],
+          "photos": [
+            "img/bougie-grande-perle.webp"
           ]
         },
         {
@@ -275,6 +403,34 @@
           ]
         },
         {
+          "id": "bougie-sapin-pyramide",
+          "name": "Sapin pyramide",
+          "status": "dispo",
+          "tagline": "Sapin fin et élancé",
+          "formats": [
+            {
+              "price": 3.9
+            }
+          ],
+          "photos": [
+            "img/bougie-sapin-pyramide.webp"
+          ]
+        },
+        {
+          "id": "bougie-grenaille",
+          "name": "Grenaille",
+          "status": "dispo",
+          "tagline": "Boule perlée",
+          "formats": [
+            {
+              "price": 3.5
+            }
+          ],
+          "photos": [
+            "img/bougie-grenaille.webp"
+          ]
+        },
+        {
           "id": "bougies-fines",
           "name": "Bougie fine",
           "status": "dispo",
@@ -286,6 +442,76 @@
           ],
           "photos": [
             "img/bougies-fines.webp"
+          ]
+        },
+        {
+          "id": "bougie-hibou",
+          "name": "Hibou",
+          "status": "dispo",
+          "tagline": "Chouette en cire",
+          "formats": [
+            {
+              "price": 2.5
+            }
+          ],
+          "photos": [
+            "img/bougie-hibou.webp"
+          ]
+        },
+        {
+          "id": "bougie-petite-perle",
+          "name": "Petite perle",
+          "status": "dispo",
+          "tagline": "Cylindre perlé, petit modèle",
+          "formats": [
+            {
+              "price": 2.5
+            }
+          ],
+          "photos": [
+            "img/bougie-petite-perle.webp"
+          ]
+        },
+        {
+          "id": "bougie-flottante",
+          "name": "Bougie flottante",
+          "status": "dispo",
+          "tagline": "Fleur qui flotte sur l'eau",
+          "formats": [
+            {
+              "price": 2
+            }
+          ],
+          "photos": [
+            "img/bougie-flottante.webp"
+          ]
+        },
+        {
+          "id": "bougie-petite-ronde",
+          "name": "Petite bougie ronde",
+          "status": "dispo",
+          "tagline": "Petit modèle rond",
+          "formats": [
+            {
+              "price": 2
+            }
+          ],
+          "photos": [
+            "img/bougie-petite-ronde.webp"
+          ]
+        },
+        {
+          "id": "bougie-etoile-hexagone",
+          "name": "Étoile ou hexagone",
+          "status": "dispo",
+          "tagline": "Petite bougie, vert ou naturel",
+          "formats": [
+            {
+              "price": 2
+            }
+          ],
+          "photos": [
+            "img/bougie-etoile-hexagone.webp"
           ]
         }
       ]

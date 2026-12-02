@@ -18,6 +18,7 @@
   --chocolate-soft: #5c3a2c;
   --fir: #1e5b3a; /* les bougies */
   --fir-deep: #164a2e;
+  --plum: #6e1f3f; /* les confitures */
   --berry: #c4161c; /* réservé à la date de la saison */
   --white: #ffffff;
   --snow: #fbf8f3; /* fond des cartes sur blanc */
@@ -171,8 +172,9 @@ main:focus {
 }
 
 .topbar__logo {
+  flex-shrink: 0;
   font-weight: 800;
-  font-size: 1.1875rem;
+  font-size: 1.0625rem;
   letter-spacing: -0.03em;
   text-decoration: none;
   white-space: nowrap;
@@ -180,16 +182,23 @@ main:focus {
 
 .topbar__nav {
   display: flex;
-  gap: var(--space-1);
+  gap: 0;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.topbar__nav a {
+  flex-shrink: 0;
 }
 
 .topbar__nav a {
   display: inline-flex;
   align-items: center;
   min-height: var(--tap);
-  padding: 0 var(--space-2);
+  padding: 0 0.375rem;
   font-weight: 600;
-  font-size: var(--text-s);
+  font-size: 0.875rem;
   text-decoration: none;
   border-radius: var(--pill);
 }
@@ -248,8 +257,54 @@ main:focus {
   color: var(--white);
 }
 
-.category--bougies :focus-visible {
+.category--confitures {
+  background: var(--plum);
+  color: var(--white);
+}
+
+.category--bougies :focus-visible,
+.category--confitures :focus-visible {
   outline-color: var(--white);
+}
+
+/* --- Sous-sections (Coffrets, Chocolats, Foie gras) ---------------------------- */
+
+.category__products.category__products--grouped {
+  display: block;
+}
+
+.group + .group,
+.group + .group__products {
+  margin-top: var(--space-6);
+}
+
+.group__title {
+  font-size: clamp(1.75rem, 8vw, 2.75rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+
+.group__intro {
+  margin-top: var(--space-2);
+  font-size: 1.0625rem;
+}
+
+.group__banner {
+  margin: var(--space-4) 0 var(--space-3);
+}
+
+.group__banner img {
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+  border-radius: var(--radius-l);
+  background: var(--honey-deep);
+  box-shadow: var(--shadow-card);
+}
+
+.group__title + .group__products {
+  margin-top: var(--space-4);
 }
 
 /* --- L'ouverture de la saison ------------------------------------------------ */
@@ -488,7 +543,8 @@ main:focus {
 
 /* --- Cartes produit ----------------------------------------------------------- */
 
-.category__products {
+.category__products,
+.group__products {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
@@ -537,17 +593,34 @@ article.product .product__summary {
   background: var(--honey);
 }
 
-/* Sans photo : le nom du produit, en grand, sur une tuile couleur miel. */
+/* Sans photo : le nom du produit, en grand, calé en bas à gauche pour laisser
+   le coin haut droit à la pastille de prix. */
 .product__placeholder {
   display: grid;
-  place-items: center;
+  place-items: end start;
   padding: var(--space-3);
   font-weight: 800;
   font-size: clamp(1.5rem, 7vw, 2.25rem);
   letter-spacing: -0.04em;
   line-height: 0.95;
-  text-align: center;
+  text-align: left;
   color: var(--chocolate);
+}
+
+/* Sur l'aplat miel de la saison, la tuile passe en chocolat pour se détacher. */
+.category--seasonal .product__placeholder {
+  background: var(--chocolate);
+  color: var(--honey);
+}
+
+/* Une fiche ouverte prend toute la largeur de la grille : formats et prix au kilo restent lisibles. */
+.product[open] {
+  grid-column: 1 / -1;
+}
+
+/* Sans photo, une tuile pleine largeur n'a pas besoin d'être carrée. */
+.product[open] .product__placeholder {
+  aspect-ratio: 5 / 2;
 }
 
 .product__head {
@@ -739,19 +812,39 @@ article.product .product__summary {
     max-width: 52rem;
   }
 
-  .category__products {
+  .category__products,
+  .group__products {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-4);
+  }
+
+  /* La photo de sous-section reste une image, pas un bandeau étiré : elle vient de photos de téléphone. */
+  .group__banner {
+    max-width: 36rem;
   }
 }
 
 @media (min-width: 1100px) {
-  .category__products {
+  .category__products,
+  .group__products {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .category--seasonal .category__products {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* --- Très petits écrans (360 px) : les quatre rayons tiennent dans la barre --- */
+
+@media (max-width: 400px) {
+  .topbar {
+    padding: 0 var(--space-3);
+  }
+
+  .topbar__logo {
+    font-size: 0.9375rem;
+  }
+
+  .topbar__nav a {
+    padding: 0 0.25rem;
   }
 }
 

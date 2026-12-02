@@ -8,6 +8,7 @@ colors:
   chocolate-soft: "#5c3a2c"
   fir: "#1e5b3a"
   fir-deep: "#164a2e"
+  plum: "#6e1f3f"
   berry: "#c4161c"
   white: "#ffffff"
   snow: "#fbf8f3"
@@ -97,6 +98,7 @@ L'étal d'un producteur au marché : les produits en grand, leur prix collé des
 ### Secondary
 
 - **Sapin** (`fir`) : l'aplat des bougies, texte blanc.
+- **Prune** (`plum`) : l'aplat des confitures, texte blanc.
 
 ### Tertiary
 
@@ -108,7 +110,7 @@ L'étal d'un producteur au marché : les produits en grand, leur prix collé des
 
 ### Named Rules
 
-**Une couleur par rayon.** Saison sur miel, miel sur blanc, bougies sur sapin. Un nouveau rayon prend une nouvelle couleur franche, jamais un gris.
+**Une couleur par rayon.** Saison sur miel, miel sur blanc, confitures sur prune, bougies sur sapin. Un nouveau rayon prend une nouvelle couleur franche, jamais un gris.
 
 **Le rouge, c'est la date.** La groseille ne sert qu'à dire jusqu'à quand.
 
@@ -148,7 +150,11 @@ Cercle blanc incliné de 8°, en haut à droite de la photo : « dès » en peti
 
 ### Carte produit
 
-Photo carrée en haut, nom, accroche, statut. Les cartes qui ont des détails (formats, prix au kilo, origine) s'ouvrent avec « + Détails » ; les autres sont fixes.
+Photo carrée en haut, nom, accroche, statut. Les cartes qui ont des détails (composition, formats, prix au kilo, origine) s'ouvrent avec « + Détails » et prennent alors toute la largeur de la grille ; les autres sont fixes. Sans photo, le nom s'écrit en grand en bas à gauche de la tuile (miel sur blanc ou sapin, chocolat sur l'aplat miel de la saison), pour laisser le coin à la pastille.
+
+### Sous-sections
+
+Dans un rayon chargé (la saison), des sous-titres découpent l'offre : titre gras de 1,75 à 2,75 rem, une phrase facultative, une photo facultative (2:1 sur mobile, 36 rem de large au plus sur écran large), puis la grille de cartes.
 
 ### Grille de prix
 

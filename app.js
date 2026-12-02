@@ -80,6 +80,33 @@ function checkCategory(category, seenIds) {
   return problems.concat(checkTiers(category.priceTiers));
 }
 
+// Les sous-sections d'une catégorie (« Coffrets », « Chocolats »…). Une sous-section
+// mal écrite est ignorée seule : ses produits s'affichent alors sans sous-titre.
+function validGroups(category, seenIds) {
+  if (category.groups === undefined) return [];
+  if (!Array.isArray(category.groups)) {
+    warn(`${category.id}.groups`, ['doit être une liste']);
+    return [];
+  }
+  return category.groups.filter((group, i) => {
+    const problems = [];
+    if (!isObject(group)) problems.push('pas un objet');
+    else {
+      const idProblem = checkId(group.id, seenIds);
+      if (idProblem) problems.push(idProblem);
+      if (!isText(group.name)) problems.push('name manquant');
+      if (!isOptionalText(group.photo)) problems.push('photo invalide');
+      if (!isOptionalText(group.intro)) problems.push('intro invalide');
+    }
+    if (problems.length) {
+      warn(`${category.id}.groups[${i}]`, problems);
+      return false;
+    }
+    seenIds.add(group.id);
+    return true;
+  });
+}
+
 function checkProduct(product, hasTiers, seenIds) {
   if (!isObject(product)) return ['pas un objet'];
   const problems = [];
@@ -87,7 +114,7 @@ function checkProduct(product, hasTiers, seenIds) {
   if (idProblem) problems.push(idProblem);
   if (!isText(product.name)) problems.push('name manquant');
   if (!isText(product.status) || !has(STATUS_LABELS, product.status)) problems.push('status inconnu');
-  for (const key of ['tagline', 'description', 'origin']) {
+  for (const key of ['tagline', 'description', 'origin', 'group']) {
     if (!isOptionalText(product[key])) problems.push(`${key} invalide`);
   }
   if (product.photos !== undefined && !(Array.isArray(product.photos) && product.photos.every(isText))) {
@@ -297,11 +324,11 @@ function renderHero(section, category, products, unitPrice) {
   hero.prepend(date);
   const cta = hero.querySelector('.hero__cta');
   cta.href = `#${category.id}-produits`;
-  cta.textContent = `Voir les ${(category.short ?? category.name).toLowerCase()}`;
+  cta.textContent = "Voir toute l'offre";
   hero.hidden = false;
 }
 
-function renderCategory(category, products, imageBudget) {
+function renderCategory(category, products, groups, imageBudget) {
   const section = cloneTemplate('tpl-category');
   section.id = category.id;
   section.classList.add(`category--${category.id}`);
@@ -331,10 +358,47 @@ function renderCategory(category, products, imageBudget) {
 
   const list = section.querySelector('.category__products');
   list.id = `${category.id}-produits`;
-  for (const product of products) {
-    list.append(renderProduct(product, category, unitPrice, imageBudget.count-- > 0));
+  const card = (product) => renderProduct(product, category, unitPrice, imageBudget.count-- > 0);
+  if (!groups.length) {
+    list.append(...products.map(card));
+    return section;
+  }
+
+  // Avec des sous-sections : un sous-titre (et sa photo) puis ses cartes ; les produits
+  // sans sous-section connue viennent à la fin, sans sous-titre.
+  list.classList.add('category__products--grouped');
+  const known = new Set(groups.map((g) => g.id));
+  for (const group of groups) {
+    const members = products.filter((p) => p.group === group.id);
+    if (members.length) list.append(renderGroup(group, members.map(card)));
+  }
+  const loose = products.filter((p) => !known.has(p.group));
+  if (loose.length) {
+    const grid = make('div', 'group__products');
+    grid.append(...loose.map(card));
+    list.append(grid);
   }
   return section;
+}
+
+function renderGroup(group, cards) {
+  const block = make('section', 'group');
+  block.id = group.id;
+  const titleId = `${group.id}-titre`;
+  block.setAttribute('aria-labelledby', titleId);
+  const title = make('h3', 'group__title', group.name);
+  title.id = titleId;
+  block.append(title);
+  if (isText(group.intro)) block.append(make('p', 'group__intro', group.intro));
+  if (isText(group.photo)) {
+    const banner = make('figure', 'group__banner');
+    banner.append(photoElement(group.photo, group.name, false, '(min-width: 768px) 72rem, 92vw'));
+    block.append(banner);
+  }
+  const grid = make('div', 'group__products');
+  grid.append(...cards);
+  block.append(grid);
+  return block;
 }
 
 function renderNav(prepared) {
@@ -355,6 +419,7 @@ function prepareCategories(data, today) {
     seenIds.add(category.id);
     if (!isShownToday(category, today)) return;
 
+    const groups = validGroups(category, seenIds);
     const hasTiers = category.priceTiers !== undefined;
     const products = category.products.filter((product, j) => {
       const productProblems = checkProduct(product, hasTiers, seenIds);
@@ -367,7 +432,7 @@ function prepareCategories(data, today) {
     });
     // Les épuisés restent visibles, en fin de catégorie (tri stable).
     products.sort((a, b) => (a.status === 'epuise') - (b.status === 'epuise'));
-    if (products.length) prepared.push({ category, products });
+    if (products.length) prepared.push({ category, products, groups });
   });
   return prepared;
 }
@@ -409,8 +474,8 @@ async function main() {
   const imageBudget = { count: EAGER_IMAGES };
   const seasonal = document.getElementById('seasonal');
   const permanent = document.getElementById('permanent');
-  for (const { category, products } of prepared) {
-    (category.seasonal ? seasonal : permanent).append(renderCategory(category, products, imageBudget));
+  for (const { category, products, groups } of prepared) {
+    (category.seasonal ? seasonal : permanent).append(renderCategory(category, products, groups, imageBudget));
   }
   renderNav(prepared);
   if (!prepared.length) showStatus('Aucun produit pour le moment.');

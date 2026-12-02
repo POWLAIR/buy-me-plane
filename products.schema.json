@@ -126,6 +126,37 @@
         "short": {
           "type": "string",
           "description": "Nom court pour la barre de navigation (ex. Chocolats)"
+        },
+        "groups": {
+          "type": "array",
+          "description": "Sous-sections de la catégorie, dans l'ordre d'affichage ; chaque produit s'y range avec son champ group.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Sous-titre (ex. Chocolats)"
+              },
+              "intro": {
+                "type": "string",
+                "description": "Une phrase sous le sous-titre"
+              },
+              "photo": {
+                "type": "string",
+                "pattern": "^img/[a-z0-9-]+\\.webp$",
+                "description": "Photo bandeau de la sous-section"
+              }
+            }
+          }
         }
       }
     },
@@ -200,6 +231,10 @@
             "type": "string",
             "pattern": "^img/[a-z0-9-]+\\.webp$"
           }
+        },
+        "group": {
+          "type": "string",
+          "description": "id de la sous-section (groups) où ranger le produit"
         }
       },
       "if": {

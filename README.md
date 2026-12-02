@@ -36,6 +36,22 @@ Plus confortable depuis l'ordinateur, avec VS Code ou Cursor : le schéma (`prod
 3. Saisir pour chaque format le prix en euros (`price`) et, si on le connaît, le poids en grammes (`weightG`) : le prix au kilo est alors calculé par le site. Sans poids (les bougies), la carte montre juste le prix. Dans une catégorie avec grille (le miel), le prix peut être omis.
 4. Commit et push sur `main`.
 
+### Sous-sections
+
+Un rayon peut être découpé en sous-sections, comme l'offre de Noël (Coffrets cadeaux, Chocolats, Foie gras). On les déclare une fois dans la catégorie, puis chaque produit indique la sienne :
+
+```json
+"groups": [
+  { "id": "coffrets", "name": "Coffrets cadeaux" },
+  { "id": "chocolats", "name": "Chocolats", "photo": "img/ballotins.webp", "intro": "Ballotins dorés, noués d'un ruban." }
+],
+"products": [
+  { "id": "grand-coffret", "group": "coffrets", "…": "…" }
+]
+```
+
+Un produit sans `group` (ou avec un `group` inconnu) s'affiche à la fin du rayon, sans sous-titre.
+
 ### Offre de saison
 
 Une catégorie avec un bloc `seasonal` s'affiche en tête de page jusqu'à `until` inclus (heure de Paris), puis disparaît seule :
