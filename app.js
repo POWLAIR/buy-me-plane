@@ -401,6 +401,126 @@ function renderGroup(group, cards) {
   return block;
 }
 
+// --- Marchés ---------------------------------------------------------------------
+
+function checkPlace(place) {
+  if (!isObject(place)) return ['pas un objet'];
+  const problems = [];
+  if (!isText(place.id) || !ID_PATTERN.test(place.id)) problems.push('id invalide');
+  if (!isText(place.town)) problems.push('town manquant');
+  if (!isText(place.when)) problems.push('when manquant');
+  if (!isOptionalText(place.place)) problems.push('place invalide');
+  if (!isNumber(place.lat) || !isNumber(place.lon)) problems.push('lat/lon invalides');
+  return problems;
+}
+
+function validMap(map) {
+  const b = map?.bounds;
+  const ok = isObject(map) && isText(map.image) && isObject(b)
+    && ['north', 'south', 'west', 'east'].every((k) => isNumber(b[k])) && b.north > b.south && b.east > b.west;
+  if (map !== undefined && !ok) warn('markets.map', ['image ou bounds invalides']);
+  return ok;
+}
+
+// Position d'un point dans l'image de carte (projection Mercator, comme les tuiles OpenStreetMap).
+function mapPosition(bounds, lat, lon) {
+  const merc = (deg) => Math.log(Math.tan(Math.PI / 4 + (deg * Math.PI) / 360));
+  const x = (lon - bounds.west) / (bounds.east - bounds.west);
+  const y = (merc(bounds.north) - merc(lat)) / (merc(bounds.north) - merc(bounds.south));
+  return { x: x * 100, y: y * 100, inside: x >= 0 && x <= 1 && y >= 0 && y <= 1 };
+}
+
+function osmLink(place) {
+  return `https://www.openstreetmap.org/?mlat=${place.lat}&mlon=${place.lon}#map=15/${place.lat}/${place.lon}`;
+}
+
+function renderMarkets(markets) {
+  if (markets === undefined) return null;
+  if (!isObject(markets) || !Array.isArray(markets.places)) {
+    warn('markets', ['places doit être une liste']);
+    return null;
+  }
+  const places = markets.places.filter((place, i) => {
+    const problems = checkPlace(place);
+    if (problems.length) warn(`markets.places[${i}]`, problems);
+    return !problems.length;
+  });
+  if (!places.length) return null;
+
+  const section = make('section', 'markets');
+  section.id = 'marches';
+  section.setAttribute('aria-labelledby', 'marches-titre');
+  const inner = make('div', 'category__inner');
+  const title = make('h2', 'category__title', 'Sur les marchés');
+  title.id = 'marches-titre';
+  inner.append(title);
+  if (isText(markets.intro)) inner.append(make('p', 'category__intro', markets.intro));
+
+  const layout = make('div', 'markets__layout');
+  const list = make('ol', 'markets__list');
+  places.forEach((place, i) => {
+    const item = make('li', 'market');
+    item.id = place.id;
+    item.append(make('span', 'market__pin', String(i + 1)));
+    const text = make('div', 'market__text');
+    text.append(make('span', 'market__when', place.when), make('span', 'market__town', place.town));
+    if (isText(place.place)) text.append(make('span', 'market__place', place.place));
+    const link = make('a', 'market__link', 'Ouvrir la carte');
+    link.href = osmLink(place);
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.setAttribute('aria-label', `Ouvrir ${place.town} dans OpenStreetMap`);
+    text.append(link);
+    item.append(text);
+    list.append(item);
+  });
+  layout.append(list);
+
+  if (validMap(markets.map)) {
+    const figure = make('figure', 'markets__map');
+    const img = photoElement(markets.map.image, `Carte de ${places.map((p) => p.town).join(' et ')}`, false, '(min-width: 768px) 40rem, 92vw');
+    img.width = 1200;
+    img.height = 800;
+    figure.append(img);
+    places.forEach((place, i) => {
+      const pos = mapPosition(markets.map.bounds, place.lat, place.lon);
+      if (!pos.inside) return warn(`markets.places[${i}]`, ['hors du cadre de la carte']);
+      const pin = make('span', 'map-pin');
+      if (pos.x > 70) pin.classList.add('map-pin--flip');
+      pin.style.left = `${pos.x}%`;
+      pin.style.top = `${pos.y}%`;
+      pin.setAttribute('aria-hidden', 'true');
+      pin.append(make('span', 'map-pin__dot', String(i + 1)), make('span', 'map-pin__label', place.town));
+      figure.append(pin);
+    });
+    // Villes repères (Bordeaux…) : un point discret pour se situer, sans numéro.
+    const landmarks = Array.isArray(markets.map.landmarks) ? markets.map.landmarks : [];
+    for (const mark of landmarks) {
+      if (!isObject(mark) || !isText(mark.name) || !isNumber(mark.lat) || !isNumber(mark.lon)) continue;
+      const pos = mapPosition(markets.map.bounds, mark.lat, mark.lon);
+      if (!pos.inside) continue;
+      const pin = make('span', 'map-pin map-pin--landmark');
+      if (pos.x > 70) pin.classList.add('map-pin--flip');
+      pin.style.left = `${pos.x}%`;
+      pin.style.top = `${pos.y}%`;
+      pin.setAttribute('aria-hidden', 'true');
+      pin.append(make('span', 'map-pin__dot'), make('span', 'map-pin__label', mark.name));
+      figure.append(pin);
+    }
+    const credit = make('figcaption', 'markets__credit', '© ');
+    const osm = make('a', '', 'contributeurs OpenStreetMap');
+    osm.href = 'https://www.openstreetmap.org/copyright';
+    osm.target = '_blank';
+    osm.rel = 'noopener';
+    credit.append(osm);
+    figure.append(credit);
+    layout.append(figure);
+  }
+  inner.append(layout);
+  section.append(inner);
+  return section;
+}
+
 function renderNav(prepared) {
   const nav = document.getElementById('nav');
   for (const { category } of prepared) {
@@ -479,6 +599,22 @@ async function main() {
   }
   renderNav(prepared);
   if (!prepared.length) showStatus('Aucun produit pour le moment.');
+
+  const markets = renderMarkets(data.markets);
+  if (markets) {
+    permanent.append(markets);
+    // Un lien vers les marchés dans la barre (écrans larges) et sous le bouton du haut de page.
+    const navLink = make('a', 'topbar__wide', 'Marchés');
+    navLink.href = '#marches';
+    document.getElementById('nav').append(navLink);
+    const hero = document.querySelector('.hero:not([hidden])');
+    if (hero) {
+      const heroLink = make('a', 'hero__markets');
+      heroLink.textContent = `Ou sur les marchés : ${[...markets.querySelectorAll('.market__town')].map((t) => t.textContent).join(', ')}`;
+      heroLink.href = '#marches';
+      hero.append(heroLink);
+    }
+  }
 
   openFromHash();
   window.addEventListener('hashchange', openFromHash);

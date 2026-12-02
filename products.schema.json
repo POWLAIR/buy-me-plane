@@ -17,6 +17,121 @@
       "items": {
         "$ref": "#/$defs/category"
       }
+    },
+    "markets": {
+      "type": "object",
+      "description": "Les marchés où trouver les produits, avec la carte.",
+      "additionalProperties": false,
+      "required": [
+        "places"
+      ],
+      "properties": {
+        "intro": {
+          "type": "string"
+        },
+        "map": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "image",
+            "bounds"
+          ],
+          "description": "Fond de carte (img/) et ses limites géographiques ; à refaire si un marché sort du cadre.",
+          "properties": {
+            "image": {
+              "type": "string",
+              "pattern": "^img/[a-z0-9-]+\\.webp$"
+            },
+            "bounds": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "north",
+                "south",
+                "west",
+                "east"
+              ],
+              "properties": {
+                "north": {
+                  "type": "number"
+                },
+                "south": {
+                  "type": "number"
+                },
+                "west": {
+                  "type": "number"
+                },
+                "east": {
+                  "type": "number"
+                }
+              }
+            },
+            "landmarks": {
+              "type": "array",
+              "description": "Villes repères affichées sur la carte, sans être des marchés (ex. Bordeaux)",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "lat",
+                  "lon"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "lat": {
+                    "type": "number"
+                  },
+                  "lon": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "places": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "town",
+              "when",
+              "lat",
+              "lon"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "town": {
+                "type": "string",
+                "minLength": 1
+              },
+              "when": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Ex. Le samedi matin"
+              },
+              "place": {
+                "type": "string",
+                "description": "Lieu précis du marché (facultatif)"
+              },
+              "lat": {
+                "type": "number"
+              },
+              "lon": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
     }
   },
   "$defs": {

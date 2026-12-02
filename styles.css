@@ -53,6 +53,7 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
   --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 3v13M4.5 10.5 10 16l5.5-5.5' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --external: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M7 4h9v9M16 4 5 15' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 4v12M4 10h12' stroke='%23000' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 
@@ -296,7 +297,7 @@ main:focus {
 
 .group__banner img {
   width: 100%;
-  aspect-ratio: 2 / 1;
+  aspect-ratio: 4 / 3;
   object-fit: cover;
   border-radius: var(--radius-l);
   background: var(--honey-deep);
@@ -737,6 +738,176 @@ article.product .product__summary {
   opacity: 0.6;
 }
 
+/* --- Sur les marchés : où trouver les produits --------------------------------- */
+
+.markets {
+  padding: var(--space-6) var(--space-4) var(--space-7);
+  background: var(--white);
+}
+
+.markets__layout {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-5);
+}
+
+.markets__list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.market {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+  padding: var(--space-4);
+  background: var(--honey);
+  border-radius: var(--radius-m);
+}
+
+.market__pin,
+.map-pin__dot {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--chocolate);
+  color: var(--white);
+  font-weight: 800;
+}
+
+.market__text {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.market__when {
+  font-weight: 700;
+}
+
+.market__town {
+  font-weight: 800;
+  font-size: 2rem;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.market__place {
+  color: var(--chocolate-soft);
+}
+
+.market__link {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: var(--tap);
+  font-weight: 700;
+  text-underline-offset: 0.2em;
+}
+
+.market__link {
+  gap: var(--space-1);
+}
+
+.market__link::after {
+  content: '';
+  width: 0.875rem;
+  height: 0.875rem;
+  background: currentColor;
+  mask: var(--external) center / contain no-repeat;
+}
+
+.markets__map {
+  position: relative;
+}
+
+.markets__map img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: var(--radius-l);
+  background: var(--snow);
+  box-shadow: var(--shadow-card);
+}
+
+/* Les repères sont placés par le script, en pourcentage de la carte. */
+.map-pin {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  transform: translate(-1.125rem, -50%);
+  pointer-events: none;
+}
+
+.map-pin__dot {
+  box-shadow: 0 0 0 3px var(--white), var(--shadow-sticker);
+}
+
+.map-pin__label {
+  padding: 0.125rem var(--space-2);
+  background: var(--white);
+  border-radius: var(--pill);
+  font-weight: 800;
+  box-shadow: var(--shadow-sticker);
+  white-space: nowrap;
+}
+
+/* Un repère trop à droite met son nom à gauche, pour rester dans la carte. */
+.map-pin--flip {
+  flex-direction: row-reverse;
+  transform: translate(calc(-100% + 1.125rem), -50%);
+}
+
+/* Ville repère : point plus petit, étiquette sans fond, pour ne pas concurrencer les marchés. */
+.map-pin--landmark {
+  transform: translate(-0.375rem, -50%);
+}
+
+.map-pin--landmark .map-pin__dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  box-shadow: 0 0 0 2px var(--white);
+}
+
+.map-pin--landmark .map-pin__label {
+  background: rgb(255 255 255 / 0.85);
+  font-weight: 700;
+  box-shadow: none;
+}
+
+.markets__credit {
+  margin-top: var(--space-2);
+  font-size: 0.8125rem;
+  color: var(--chocolate-soft);
+  text-align: right;
+}
+
+.hero__markets {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  margin-top: var(--space-2);
+  font-weight: 700;
+  text-underline-offset: 0.2em;
+}
+
+/* « Marchés » dans la barre : seulement quand il y a la place. */
+.topbar__wide {
+  display: none !important;
+}
+
+@media (min-width: 480px) {
+  .topbar__wide {
+    display: inline-flex !important;
+  }
+}
+
 /* --- Pied de page --------------------------------------------------------------- */
 
 .footer {
@@ -816,6 +987,15 @@ article.product .product__summary {
   .group__products {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-4);
+  }
+
+  .markets {
+    padding: var(--space-7) var(--space-6);
+  }
+
+  .markets__layout {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    align-items: start;
   }
 
   /* La photo de sous-section reste une image, pas un bandeau étiré : elle vient de photos de téléphone. */

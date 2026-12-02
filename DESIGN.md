@@ -154,7 +154,11 @@ Photo carrée en haut, nom, accroche, statut. Les cartes qui ont des détails (c
 
 ### Sous-sections
 
-Dans un rayon chargé (la saison), des sous-titres découpent l'offre : titre gras de 1,75 à 2,75 rem, une phrase facultative, une photo facultative (2:1 sur mobile, 36 rem de large au plus sur écran large), puis la grille de cartes.
+Dans un rayon chargé (la saison), des sous-titres découpent l'offre : titre gras de 1,75 à 2,75 rem, une phrase facultative, une photo facultative (4:3, 36 rem de large au plus sur écran large), puis la grille de cartes.
+
+### Marchés
+
+Section blanche « Sur les marchés » : une tuile miel par marché (repère numéroté chocolat, jour, ville en très gras, lien « Ouvrir la carte » vers OpenStreetMap), et la carte OpenStreetMap teintée miel avec les mêmes repères numérotés, placés par le script. Le crédit « © contributeurs OpenStreetMap » reste sous la carte.
 
 ### Grille de prix
 

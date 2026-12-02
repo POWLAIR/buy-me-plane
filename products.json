@@ -18,7 +18,7 @@
         {
           "id": "chocolats",
           "name": "Chocolats",
-          "photo": "img/ballotins.webp",
+          "photo": "img/ballotins-banniere.webp",
           "intro": "Ballotins dorés, noués d'un ruban."
         },
         {
@@ -516,5 +516,40 @@
         }
       ]
     }
-  ]
+  ],
+  "markets": {
+    "intro": "Envie de retrouver les produits sans passer par moi ? Direction le marché.",
+    "map": {
+      "image": "img/carte-marches.webp",
+      "bounds": {
+        "north": 44.8656,
+        "south": 44.47495,
+        "west": -0.66193,
+        "east": 0.16205
+      },
+      "landmarks": [
+        {
+          "name": "Bordeaux",
+          "lat": 44.8378,
+          "lon": -0.5792
+        }
+      ]
+    },
+    "places": [
+      {
+        "id": "marche-monsegur",
+        "town": "Monségur",
+        "when": "Le vendredi",
+        "lat": 44.65056,
+        "lon": 0.08036
+      },
+      {
+        "id": "marche-la-reole",
+        "town": "La Réole",
+        "when": "Le samedi matin",
+        "lat": 44.58112,
+        "lon": -0.04101
+      }
+    ]
+  }
 }

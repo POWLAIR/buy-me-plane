@@ -64,6 +64,12 @@ Une catégorie avec un bloc `seasonal` s'affiche en tête de page jusqu'à `unti
 
 L'aperçu Slack ne lit pas le JSON : pour annoncer une saison dans l'aperçu, modifier les balises `og:` de `index.html`.
 
+### Marchés
+
+La section « Sur les marchés » vient du bloc `markets` de `products.json` : pour chaque marché, la ville (`town`), le jour (`when`, ex. « Le samedi matin ») et ses coordonnées (`lat`, `lon`). Changer un jour ou un texte se fait directement dans le JSON.
+
+La carte (`img/carte-marches.webp`) est une image fixe tirée d'OpenStreetMap, avec ses limites dans `markets.map.bounds` ; les repères sont placés par le site. Un marché hors de ces limites est signalé dans la console et n'a pas de repère : il faut alors refaire la carte.
+
 ### Photos
 
 - Format carré, recadré sur le produit, en WebP.
