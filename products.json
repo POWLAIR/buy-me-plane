@@ -102,6 +102,9 @@
         },
         {
           "id": "foie-gras-entier",
+          "photos": [
+            "img/foie-gras-entier.webp"
+          ],
           "name": "Foie gras entier",
           "status": "dispo",
           "tagline": "Entier, 300 g",
@@ -171,6 +174,9 @@
         },
         {
           "id": "miel-foret",
+          "photos": [
+            "img/miel-foret.webp"
+          ],
           "name": "Forêt",
           "status": "dispo",
           "tagline": "Miellat, liquide",
@@ -199,6 +205,9 @@
         },
         {
           "id": "confiture-abricot",
+          "photos": [
+            "img/confiture-abricot.webp"
+          ],
           "name": "Abricot",
           "status": "sur-demande",
           "color": "#e98a1e"
